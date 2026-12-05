@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">Dispečerská mapa kurýrů</string>
+
+    <string name="login_title">Přihlášení</string>
+    <string name="login_email">E-mail</string>
+    <string name="login_password">Heslo</string>
+    <string name="login_show_password">Zobrazit heslo</string>
+    <string name="login_hide_password">Skrýt heslo</string>
+    <string name="login_submit">Přihlásit se</string>
+    <string name="login_submitting">Přihlašuji…</string>
+    <string name="login_server">Server: %1$s</string>
+
+    <string name="error_not_configured">Adresa serveru API není nastavená. Doplň API_URL do local.properties a sestav aplikaci znovu.</string>
+    <string name="error_login_unavailable">Přihlašovací server je nedostupný.</string>
+    <string name="error_bad_credentials">Nesprávný e-mail nebo heslo.</string>
+    <string name="error_login_failed">Přihlášení selhalo (HTTP %1$d).</string>
+    <string name="error_login_unexpected">Přihlašovací server vrátil neočekávanou odpověď.</string>
+    <string name="error_profile_failed">Nepodařilo se načíst profil (HTTP %1$d).</string>
+    <string name="error_no_access">Tvůj účet nemá přístup k mapovému modulu. Požádej administrátora o oprávnění.</string>
+    <string name="error_no_depot">Tvůj účet má přístup jen k vlastnímu depu, ale v profilu nemá nastavené depo.</string>
+
+    <string name="action_logout">Odhlásit se</string>
+    <string name="signed_in_as">Přihlášen jako %1$s</string>
 </resources>
