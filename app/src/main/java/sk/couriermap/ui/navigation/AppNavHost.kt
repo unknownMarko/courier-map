@@ -38,7 +38,10 @@ fun AppNavHost(signedIn: Boolean) {
             LoginScreen(appViewModel { LoginViewModel(auth, serverUrl) })
         }
         composable<DispatchRoute> {
-            DispatchScreen(appViewModel { DispatchViewModel(auth) })
+            DispatchScreen(
+                viewModel = appViewModel { DispatchViewModel(auth, dispatch, settings, it) },
+                onOpenCourier = {},
+            )
         }
     }
 }

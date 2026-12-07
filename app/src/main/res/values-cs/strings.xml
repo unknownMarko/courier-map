@@ -21,5 +21,40 @@
     <string name="error_no_depot">Tvůj účet má přístup jen k vlastnímu depu, ale v profilu nemá nastavené depo.</string>
 
     <string name="action_logout">Odhlásit se</string>
-    <string name="signed_in_as">Přihlášen jako %1$s</string>
+    <string name="action_retry">Zkusit znovu</string>
+    <string name="action_confirm">OK</string>
+    <string name="action_cancel">Zrušit</string>
+
+    <string name="error_unavailable">Server API je nedostupný. Zkontroluj připojení a zkus to znovu.</string>
+    <string name="error_unauthorized">Přihlášení vypršelo. Přihlas se znovu.</string>
+    <string name="error_forbidden">Na %1$s nemáš na serveru API oprávnění.</string>
+    <string name="error_http">%1$s: HTTP %2$d</string>
+    <string name="error_unexpected">Něco se pokazilo. Zkus to znovu.</string>
+
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_kg">%1$s kg</string>
+
+    <string name="depot_label">Depo</string>
+    <string name="depot_all">Všechna depa</string>
+    <string name="depot_choose">Vybrat depo</string>
+
+    <string name="day_today">Dnes, %1$s</string>
+    <string name="day_previous">Předchozí den</string>
+    <string name="day_next">Následující den</string>
+
+    <string name="no_runs_day">V tento den žádné jízdy.</string>
+    <string name="courier_unknown">Kurýr %1$d</string>
+
+    <plurals name="runs">
+        <item quantity="one">%d jízda</item>
+        <item quantity="few">%d jízdy</item>
+        <item quantity="many">%d jízd</item>
+        <item quantity="other">%d jízd</item>
+    </plurals>
+    <plurals name="couriers">
+        <item quantity="one">%d kurýr</item>
+        <item quantity="few">%d kurýři</item>
+        <item quantity="many">%d kurýrů</item>
+        <item quantity="other">%d kurýrů</item>
+    </plurals>
 </resources>
