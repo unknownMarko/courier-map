@@ -30,13 +30,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.couriermap.R
-import sk.couriermap.model.Courier
 import sk.couriermap.ui.common.ErrorBanner
 import sk.couriermap.ui.common.formatKm
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DispatchScreen(viewModel: DispatchViewModel, onOpenCourier: (Courier) -> Unit) {
+fun DispatchScreen(
+    viewModel: DispatchViewModel,
+    onOpenCourier: (courierId: Long, day: LocalDate, depotId: Long?) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -99,7 +102,7 @@ fun DispatchScreen(viewModel: DispatchViewModel, onOpenCourier: (Courier) -> Uni
                 } else {
                     CourierList(
                         couriers = state.couriers,
-                        onOpen = onOpenCourier,
+                        onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
                         modifier = Modifier.fillMaxSize(),
                         header = if (state.couriers.isEmpty()) null else {
                             { CourierSummary(state.couriers.size, state.totalKm) }

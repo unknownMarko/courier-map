@@ -54,4 +54,47 @@
         <item quantity="one">%d courier</item>
         <item quantity="other">%d couriers</item>
     </plurals>
+
+    <string name="action_back">Back</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="map_fit">Show the whole route</string>
+
+    <string name="courier_no_stops">No stops on this day.</string>
+    <string name="courier_last_position">Last position %1$s</string>
+    <string name="courier_no_track">No GPS track</string>
+
+    <string name="result_done">Done</string>
+    <string name="result_partial">Partly done</string>
+    <string name="result_failed">Failed</string>
+    <string name="result_pending">Pending</string>
+
+    <string name="stop_delivery">Delivery</string>
+    <string name="stop_pickup">Pickup</string>
+    <string name="stop_order">Stop %1$d</string>
+    <string name="stop_visited">Visited at %1$s</string>
+    <string name="stop_carried">Carried over from %1$s</string>
+    <string name="stop_precision_street">The location is approximate: street only.</string>
+    <string name="stop_precision_municipality">The location is approximate: municipality only.</string>
+    <string name="stop_precision_approx">The location is approximate.</string>
+    <string name="stop_call">Call %1$s</string>
+    <string name="stop_contact">Contact: %1$s</string>
+    <string name="shipment_top">TOP</string>
+    <string name="shipment_overdue">Overdue</string>
+
+    <plurals name="stops_unlocated">
+        <item quantity="one">%d without location</item>
+        <item quantity="other">%d without location</item>
+    </plurals>
+    <plurals name="stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <plurals name="shipments">
+        <item quantity="one">%d shipment</item>
+        <item quantity="other">%d shipments</item>
+    </plurals>
+    <plurals name="packages">
+        <item quantity="one">%d package</item>
+        <item quantity="other">%d packages</item>
+    </plurals>
 </resources>

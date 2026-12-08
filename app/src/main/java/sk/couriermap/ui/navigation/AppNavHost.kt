@@ -2,11 +2,14 @@ package sk.couriermap.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import sk.couriermap.ui.appViewModel
+import sk.couriermap.ui.courier.CourierMapScreen
+import sk.couriermap.ui.courier.CourierMapViewModel
 import sk.couriermap.ui.dispatch.DispatchScreen
 import sk.couriermap.ui.dispatch.DispatchViewModel
 import sk.couriermap.ui.login.LoginScreen
@@ -18,14 +21,20 @@ data object LoginRoute
 @Serializable
 data object DispatchRoute
 
+/** One courier's day on the map. [day] is an ISO date; [depotId] is the depot the list was filtered to. */
+@Serializable
+data class CourierRoute(val courierId: Long, val day: String, val depotId: Long? = null)
+
 @Composable
 fun AppNavHost(signedIn: Boolean) {
     val navController = rememberNavController()
 
+    // Only a change of session moves between login and the app, so screens above the dispatch list
+    // (a courier's map) survive recreation.
     LaunchedEffect(signedIn) {
-        val target: Any = if (signedIn) DispatchRoute else LoginRoute
-        val onTarget = navController.currentBackStackEntry?.destination?.route == target::class.qualifiedName
-        if (!onTarget) {
+        val onLogin = navController.currentBackStackEntry?.destination?.hasRoute<LoginRoute>() == true
+        if (signedIn == onLogin) {
+            val target: Any = if (signedIn) DispatchRoute else LoginRoute
             navController.navigate(target) {
                 popUpTo(navController.graph.id) { inclusive = true }
                 launchSingleTop = true
@@ -40,7 +49,15 @@ fun AppNavHost(signedIn: Boolean) {
         composable<DispatchRoute> {
             DispatchScreen(
                 viewModel = appViewModel { DispatchViewModel(auth, dispatch, settings, it) },
-                onOpenCourier = {},
+                onOpenCourier = { courierId, day, depotId ->
+                    navController.navigate(CourierRoute(courierId, day.toString(), depotId)) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<CourierRoute> {
+            CourierMapScreen(
+                viewModel = appViewModel { CourierMapViewModel(dispatch, it) },
+                onBack = { navController.popBackStack() },
             )
         }
     }

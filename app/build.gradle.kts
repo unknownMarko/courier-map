@@ -64,6 +64,9 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
+    implementation(libs.maplibre.compose)
+    // maplibre-compose leaves the renderer to the app; OpenGL ES also runs on the emulator.
+    implementation(libs.maplibre.native.opengl)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

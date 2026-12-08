@@ -57,4 +57,55 @@
         <item quantity="many">%d kuriérov</item>
         <item quantity="other">%d kuriérov</item>
     </plurals>
+
+    <string name="action_back">Späť</string>
+    <string name="action_refresh">Obnoviť</string>
+    <string name="map_fit">Zobraziť celú trasu</string>
+
+    <string name="courier_no_stops">V tento deň nemá žiadne zastávky.</string>
+    <string name="courier_last_position">Posledná poloha %1$s</string>
+    <string name="courier_no_track">Bez GPS trasy</string>
+
+    <string name="result_done">Hotovo</string>
+    <string name="result_partial">Čiastočne</string>
+    <string name="result_failed">Neúspešné</string>
+    <string name="result_pending">Čaká</string>
+
+    <string name="stop_delivery">Doručenie</string>
+    <string name="stop_pickup">Vyzdvihnutie</string>
+    <string name="stop_order">Zastávka %1$d</string>
+    <string name="stop_visited">Navštívené o %1$s</string>
+    <string name="stop_carried">Presunuté z %1$s</string>
+    <string name="stop_precision_street">Poloha je približná: len ulica.</string>
+    <string name="stop_precision_municipality">Poloha je približná: len obec.</string>
+    <string name="stop_precision_approx">Poloha je približná.</string>
+    <string name="stop_call">Zavolať %1$s</string>
+    <string name="stop_contact">Kontakt: %1$s</string>
+    <string name="shipment_top">TOP</string>
+    <string name="shipment_overdue">Po termíne</string>
+
+    <plurals name="stops_unlocated">
+        <item quantity="one">%d bez polohy</item>
+        <item quantity="few">%d bez polohy</item>
+        <item quantity="many">%d bez polohy</item>
+        <item quantity="other">%d bez polohy</item>
+    </plurals>
+    <plurals name="stops">
+        <item quantity="one">%d zastávka</item>
+        <item quantity="few">%d zastávky</item>
+        <item quantity="many">%d zastávok</item>
+        <item quantity="other">%d zastávok</item>
+    </plurals>
+    <plurals name="shipments">
+        <item quantity="one">%d zásielka</item>
+        <item quantity="few">%d zásielky</item>
+        <item quantity="many">%d zásielok</item>
+        <item quantity="other">%d zásielok</item>
+    </plurals>
+    <plurals name="packages">
+        <item quantity="one">%d balík</item>
+        <item quantity="few">%d balíky</item>
+        <item quantity="many">%d balíkov</item>
+        <item quantity="other">%d balíkov</item>
+    </plurals>
 </resources>

@@ -1,0 +1,12 @@
+{
+  "name": "courier-map-style",
+  "private": true,
+  "type": "module",
+  "description": "Generates the app's bundled MapLibre styles from @protomaps/basemaps.",
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "dependencies": {
+    "@protomaps/basemaps": "5.7.2"
+  }
+}
