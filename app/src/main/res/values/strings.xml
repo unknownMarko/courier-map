@@ -45,6 +45,9 @@
 
     <string name="no_runs_day">No runs on this day.</string>
     <string name="courier_unknown">Courier %1$d</string>
+    <string name="couriers_title">Couriers</string>
+    <string name="couriers_show">Show couriers</string>
+    <string name="couriers_hide">Hide couriers</string>
 
     <plurals name="runs">
         <item quantity="one">%d run</item>

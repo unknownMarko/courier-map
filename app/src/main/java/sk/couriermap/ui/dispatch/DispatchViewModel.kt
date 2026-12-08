@@ -16,6 +16,7 @@ import sk.couriermap.data.dispatch.DispatchRepository
 import sk.couriermap.data.settings.SettingsStore
 import sk.couriermap.model.Courier
 import sk.couriermap.model.Depot
+import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.Session
 import sk.couriermap.model.SessionState
 import sk.couriermap.util.ApiTime
@@ -27,6 +28,8 @@ data class DispatchUiState(
     val depots: List<Depot> = emptyList(),
     val depotId: Long? = null,
     val depotLocked: Boolean = false,
+    /** Where an account limited to its own depot works; such accounts do not load the depot list. */
+    val lockedCenter: GeoPoint? = null,
     val day: LocalDate = ApiTime.lastWorkday(),
     val couriers: List<Courier> = emptyList(),
     val loading: Boolean = false,
@@ -36,6 +39,14 @@ data class DispatchUiState(
 ) {
     val depotName: String?
         get() = depots.firstOrNull { it.id == depotId }?.name ?: session?.depot?.takeIf { depotLocked }
+
+    /** Where the map centres: the chosen depot, or null for all depots. */
+    val depotCenter: GeoPoint?
+        get() = lockedCenter ?: depots.firstOrNull { it.id == depotId }?.center
+
+    /** Whether [depotCenter] is final: other accounts learn where their depot is from the depot list. */
+    val depotKnown: Boolean
+        get() = depotLocked || depots.isNotEmpty()
 
     val isToday: Boolean get() = day == ApiTime.today()
 
@@ -56,6 +67,7 @@ class DispatchViewModel(
             session = session,
             depotId = lockedDepot,
             depotLocked = lockedDepot != null,
+            lockedCenter = session?.depot?.takeIf { lockedDepot != null }?.let { dispatch.depotCenter(it) },
             day = savedState.get<String>(DAY)?.let(LocalDate::parse) ?: ApiTime.lastWorkday(),
         ),
     )

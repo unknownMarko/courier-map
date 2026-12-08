@@ -37,7 +37,7 @@ class DispatchRepository(private val source: ApiSource) {
         source.list("/api/depots", DepotDto.serializer()) { depots() }
             .map { Depot(it.id, it.code.text(), it.name.text() ?: "Depo ${it.id}", null) }
             .filter(::isRegional)
-            .map { it.copy(center = centerOf(it)) }
+            .map { it.copy(center = depotCenter(it.name, it.code)) }
             .sortedBy { it.name }
     }
 
@@ -176,9 +176,10 @@ class DispatchRepository(private val source: ApiSource) {
         depot.code?.trim()?.uppercase() !in setOf("-", "CZ") &&
             !Regex("centrala|ceska republika").containsMatchIn(plain(depot.name))
 
-    private fun centerOf(depot: Depot): GeoPoint? =
-        DEPOT_LOCATIONS.firstOrNull { (code, name, _) ->
-            code == depot.code || plain(depot.name).contains(plain(name))
+    /** Where a depot is, found by its code or name; null for a depot the table does not list. */
+    fun depotCenter(name: String, code: String? = null): GeoPoint? =
+        DEPOT_LOCATIONS.firstOrNull { (knownCode, knownName, _) ->
+            knownCode == code || plain(name).contains(plain(knownName))
         }?.third
 
     private fun plain(value: String): String =

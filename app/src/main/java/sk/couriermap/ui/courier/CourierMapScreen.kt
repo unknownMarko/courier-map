@@ -86,7 +86,7 @@ fun CourierMapScreen(viewModel: CourierMapViewModel, onBack: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            listOfNotNull(formatShortDay(state.day), courier?.let { formatKm(it.km) }).joinToString(" · "),
+                            listOfNotNull(formatShortDay(state.day), courier?.km?.takeIf { it > 0 }?.let { formatKm(it) }).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -54,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.couriermap.R
 import sk.couriermap.data.auth.LoginError
-import sk.couriermap.ui.theme.Brand
+import sk.couriermap.ui.common.BrandMark
 import sk.couriermap.ui.theme.Corner
 import sk.couriermap.ui.theme.CourierMapTheme
 
@@ -98,14 +97,7 @@ private fun LoginContent(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Brand, Corner.surface),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Outlined.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
+                BrandMark()
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(
                         stringResource(R.string.app_name),

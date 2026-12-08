@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.style.BaseStyle
+import org.maplibre.spatialk.geojson.BoundingBox
 import org.maplibre.spatialk.geojson.Position
 import sk.couriermap.BuildConfig
 import sk.couriermap.ui.common.currentLocale
@@ -15,6 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
 object MapStyle {
     /** Slovakia as a whole, where the map opens before it knows what to show. */
     val Home = CameraPosition(center = Position(longitude = 19.6, latitude = 48.7), zoom = 7.0)
+
+    /** Slovakia's extent, for fitting the whole country into the view. */
+    val Slovakia = BoundingBox(west = 16.83, south = 47.73, east = 22.57, north = 49.61)
 
     private val LABEL_LANGUAGES = setOf("sk", "cs", "en")
     private val cache = ConcurrentHashMap<String, BaseStyle>()

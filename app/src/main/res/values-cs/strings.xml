@@ -44,6 +44,9 @@
 
     <string name="no_runs_day">V tento den žádné jízdy.</string>
     <string name="courier_unknown">Kurýr %1$d</string>
+    <string name="couriers_title">Kurýři</string>
+    <string name="couriers_show">Zobrazit kurýry</string>
+    <string name="couriers_hide">Skrýt kurýry</string>
 
     <plurals name="runs">
         <item quantity="one">%d jízda</item>

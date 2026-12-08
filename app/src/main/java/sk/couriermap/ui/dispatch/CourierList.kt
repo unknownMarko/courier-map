@@ -37,10 +37,8 @@ fun CourierList(
     onOpen: (Courier) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    header: (@Composable () -> Unit)? = null,
 ) {
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        if (header != null) item(key = "header") { header() }
         items(couriers, key = { it.id }) { courier ->
             CourierRow(courier, onClick = { onOpen(courier) })
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -82,12 +80,15 @@ private fun CourierRow(courier: Courier, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text(
-            formatKm(courier.km),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 12.dp),
-        )
+        // Kilometres are filled in as runs close, so a day in progress has none yet.
+        if (courier.km > 0) {
+            Text(
+                formatKm(courier.km),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
         Icon(
             Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,

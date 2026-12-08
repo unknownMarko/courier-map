@@ -1,39 +1,50 @@
 package sk.couriermap.ui.dispatch
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import sk.couriermap.R
+import kotlinx.coroutines.launch
+import sk.couriermap.ui.common.BrandLogo
 import sk.couriermap.ui.common.ErrorBanner
-import sk.couriermap.ui.common.formatKm
 import java.time.LocalDate
 
+/** How much of the window the expanded courier sheet may cover, so the map stays in sight above it. */
+private const val SHEET_MAX_FRACTION = 0.7f
+
+/** How far the sheet is pulled up before the content below its header shows in full. */
+private val REVEAL_DISTANCE = 32.dp
+
+/**
+ * Where a signed-in dispatcher lands: the depot's map under a bar with the logo and the depot, and the
+ * day's couriers in a sheet that pulls up from the bottom.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DispatchScreen(
@@ -41,96 +52,93 @@ fun DispatchScreen(
     onOpenCourier: (courierId: Long, day: LocalDate, depotId: Long?) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scaffoldState = rememberBottomSheetScaffoldState()
+    val sheet = scaffoldState.bottomSheetState
+    val expanded = sheet.targetValue == SheetValue.Expanded
+    val scope = rememberCoroutineScope()
 
-    Scaffold(
+    BackHandler(enabled = expanded) {
+        scope.launch { sheet.partialExpand() }
+    }
+
+    val density = LocalDensity.current
+    val peek = CourierSheetPeek + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+
+    // The sheet's offset is its top within the scaffold, so collapsed it sits at the height minus the peek.
+    var layoutHeight by remember { mutableIntStateOf(0) }
+    val reveal = {
+        val offset = runCatching { sheet.requireOffset() }.getOrNull()
+        if (offset == null || layoutHeight == 0) {
+            if (sheet.currentValue == SheetValue.Expanded) 1f else 0f
+        } else {
+            val risen = layoutHeight - with(density) { peek.toPx() } - offset
+            (risen / with(density) { REVEAL_DISTANCE.toPx() }).coerceIn(0f, 1f)
+        }
+    }
+
+    BottomSheetScaffold(
+        modifier = Modifier.onSizeChanged { layoutHeight = it.height },
+        scaffoldState = scaffoldState,
+        sheetPeekHeight = peek,
+        sheetDragHandle = { CourierSheetHandle() },
         topBar = {
             TopAppBar(
-                title = {
-                    DepotSelector(
+                title = { BrandLogo() },
+                actions = {
+                    DepotMenu(
                         depots = state.depots,
                         depotId = state.depotId,
                         depotName = state.depotName,
                         locked = state.depotLocked,
+                        session = state.session,
                         onSelect = viewModel::selectDepot,
+                        onLogout = viewModel::logout,
                     )
-                },
-                actions = {
-                    IconButton(onClick = viewModel::logout) {
-                        Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.action_logout))
-                    }
                 },
             )
         },
+        sheetContent = {
+            CourierSheet(
+                state = state,
+                expanded = expanded,
+                reveal = reveal,
+                onToggle = {
+                    scope.launch {
+                        if (sheet.currentValue == SheetValue.Expanded) sheet.partialExpand() else sheet.expand()
+                    }
+                },
+                onRefresh = viewModel::refresh,
+                onSelectDay = viewModel::selectDay,
+                onPreviousDay = viewModel::previousDay,
+                onNextDay = viewModel::nextDay,
+                onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
+                modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
+            )
+        },
     ) { padding ->
-        Column(
+        // The map runs on under the sheet; only its collapsed part is kept out of the framing.
+        Box(
             Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(top = padding.calculateTopPadding()),
         ) {
-            DayBar(
-                day = state.day,
-                onSelect = viewModel::selectDay,
-                onPrevious = viewModel::previousDay,
-                onNext = viewModel::nextDay,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-            Box(Modifier.fillMaxWidth().height(2.dp)) {
-                if (state.loading && !state.refreshing) LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            state.error?.let {
-                ErrorBanner(it, onRetry = viewModel::refresh, modifier = Modifier.padding(12.dp))
-            }
-
-            PullToRefreshBox(
-                isRefreshing = state.refreshing,
-                onRefresh = viewModel::refresh,
+            DispatchMap(
+                center = state.depotCenter,
+                ready = state.depotKnown,
+                viewportInsets = PaddingValues(bottom = peek),
                 modifier = Modifier.fillMaxSize(),
+            )
+            Column(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth(),
             ) {
-                if (state.loaded && state.couriers.isEmpty()) {
-                    Text(
-                        stringResource(R.string.no_runs_day),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(32.dp)
-                            .align(Alignment.TopCenter),
-                    )
-                } else {
-                    CourierList(
-                        couriers = state.couriers,
-                        onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
-                        modifier = Modifier.fillMaxSize(),
-                        header = if (state.couriers.isEmpty()) null else {
-                            { CourierSummary(state.couriers.size, state.totalKm) }
-                        },
-                    )
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.error?.let {
+                    ErrorBanner(it, onRetry = viewModel::refresh, modifier = Modifier.padding(12.dp))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun CourierSummary(count: Int, km: Double) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Text(
-            pluralStringResource(R.plurals.couriers, count, count),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            formatKm(km),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
