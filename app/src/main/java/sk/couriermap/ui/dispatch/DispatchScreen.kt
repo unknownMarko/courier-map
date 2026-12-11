@@ -123,6 +123,9 @@ fun DispatchScreen(
             DispatchMap(
                 center = state.depotCenter,
                 ready = state.depotKnown,
+                couriers = state.couriers,
+                positions = state.positions,
+                onOpenCourier = { onOpenCourier(it, state.day, state.depotId) },
                 viewportInsets = PaddingValues(top = statusBarTop + TOP_CLEARANCE, bottom = peek),
                 modifier = Modifier.fillMaxSize(),
             )

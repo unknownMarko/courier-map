@@ -63,7 +63,7 @@ private object MapColors {
     val stroke = Color.White
 }
 
-private val FONT = const(listOf("Noto Sans Medium"))
+private val FONT = const(MapStyle.LabelFont)
 private val FIT_PADDING = DpPadding(left = 48.dp, top = 48.dp, right = 48.dp, bottom = 48.dp)
 
 /** Smallest area the camera fits to, in degrees, so one stop does not zoom in to street level. */

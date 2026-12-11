@@ -1,10 +1,12 @@
 package sk.couriermap.util
 
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
@@ -42,9 +44,17 @@ object ApiTime {
 
     fun wire(dateTime: LocalDateTime): String = dateTime.format(wireFormat)
 
-    fun startOf(day: LocalDate): String = "$day 00:00:00"
+    /**
+     * [millis] as the tracking filters (created_at_from, created_at_to) read it: in UTC, unlike the
+     * wall-clock times the rest of the API speaks.
+     */
+    fun trackingWire(millis: Long): String = wire(LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneOffset.UTC))
 
-    fun endOf(day: LocalDate): String = "$day 23:59:59"
+    /** The first moment of [day] in Bratislava. */
+    fun startMillis(day: LocalDate): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+    /** The last whole second of [day] in Bratislava. */
+    fun endMillis(day: LocalDate): Long = startMillis(day.plusDays(1)) - 1_000
 
     fun workdaysBetween(from: LocalDate, to: LocalDate): Int {
         if (!to.isAfter(from)) return 0

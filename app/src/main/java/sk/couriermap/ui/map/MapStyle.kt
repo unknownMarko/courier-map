@@ -19,6 +19,9 @@ object MapStyle {
     /** Slovakia's extent, for fitting the whole country into the view. */
     val Slovakia = BoundingBox(west = 16.83, south = 47.73, east = 22.57, north = 49.61)
 
+    /** The font the map server serves for labels, the one the basemap's own labels use. */
+    val LabelFont = listOf("Noto Sans Medium")
+
     private val LABEL_LANGUAGES = setOf("sk", "cs", "en")
     private val cache = ConcurrentHashMap<String, BaseStyle>()
 

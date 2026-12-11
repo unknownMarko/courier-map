@@ -104,6 +104,9 @@ data class Track(
     val points: Int,
 )
 
+/** Where a courier last reported from, and when. */
+data class LastPosition(val point: GeoPoint, val at: Long)
+
 data class StatusLogEntry(
     val id: Long,
     val at: Long?,

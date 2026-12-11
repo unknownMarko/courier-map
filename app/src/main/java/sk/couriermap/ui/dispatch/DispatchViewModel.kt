@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,12 +12,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import sk.couriermap.data.auth.AuthRepository
 import sk.couriermap.data.dispatch.DispatchRepository
 import sk.couriermap.data.settings.SettingsStore
 import sk.couriermap.model.Courier
 import sk.couriermap.model.Depot
 import sk.couriermap.model.GeoPoint
+import sk.couriermap.model.LastPosition
 import sk.couriermap.model.Session
 import sk.couriermap.model.SessionState
 import sk.couriermap.util.ApiTime
@@ -32,6 +36,8 @@ data class DispatchUiState(
     val lockedCenter: GeoPoint? = null,
     val day: LocalDate = ApiTime.lastWorkday(),
     val couriers: List<Courier> = emptyList(),
+    /** Where each courier last reported from on [day], by courier id, as far as it has loaded. */
+    val positions: Map<Long, LastPosition> = emptyMap(),
     val loading: Boolean = false,
     val refreshing: Boolean = false,
     val loaded: Boolean = false,
@@ -93,7 +99,7 @@ class DispatchViewModel(
 
     fun selectDepot(id: Long?) {
         if (lockedDepot != null || id == _state.value.depotId) return
-        _state.update { it.copy(depotId = id, couriers = emptyList(), loaded = false) }
+        _state.update { it.copy(depotId = id, couriers = emptyList(), positions = emptyMap(), loaded = false) }
         viewModelScope.launch { settings.saveDepotId(id) }
         load()
     }
@@ -102,7 +108,7 @@ class DispatchViewModel(
         val target = minOf(day, ApiTime.today())
         if (target == _state.value.day) return
         savedState[DAY] = target.toString()
-        _state.update { it.copy(day = target, couriers = emptyList(), loaded = false) }
+        _state.update { it.copy(day = target, couriers = emptyList(), positions = emptyMap(), loaded = false) }
         load()
     }
 
@@ -141,9 +147,12 @@ class DispatchViewModel(
             _state.update { it.copy(loading = !quiet, refreshing = refreshing, error = if (quiet) it.error else null) }
             try {
                 val runs = dispatch.runs(day, depotId, force)
+                val couriers = dispatch.couriersOf(runs)
                 _state.update {
-                    it.copy(couriers = dispatch.couriersOf(runs), loading = false, refreshing = false, loaded = true, error = null)
+                    it.copy(couriers = couriers, loading = false, refreshing = false, loaded = true, error = null)
                 }
+                // All depots together would mean a request for every courier in the country.
+                if (depotId != null) loadPositions(couriers, day, force)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -152,8 +161,40 @@ class DispatchViewModel(
         }
     }
 
+    /**
+     * Fills in where each courier last reported from, a few couriers at a time so the map fills in as
+     * answers arrive. A courier already placed today asks only for what came in since; on a past day
+     * the positions are final. A courier whose request fails keeps the position it had.
+     */
+    private suspend fun loadPositions(couriers: List<Courier>, day: LocalDate, force: Boolean) = coroutineScope {
+        val known = _state.value.positions
+        val today = day == ApiTime.today()
+        val gate = Semaphore(POSITION_REQUESTS)
+        couriers.forEach { courier ->
+            val previous = known[courier.id]
+            if (previous != null && !today) return@forEach
+            launch {
+                val position = try {
+                    gate.withPermit {
+                        if (previous == null) {
+                            dispatch.lastPosition(courier.id, day, force)
+                        } else {
+                            dispatch.positionSince(courier.id, day, previous.at)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+                if (position != null) _state.update { it.copy(positions = it.positions + (courier.id to position)) }
+            }
+        }
+    }
+
     private companion object {
         const val DAY = "day"
         const val LIVE_REFRESH_MS = 60_000L
+        const val POSITION_REQUESTS = 6
     }
 }

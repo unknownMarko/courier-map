@@ -2,6 +2,7 @@ package sk.couriermap.data.dispatch
 
 import sk.couriermap.data.remote.TrackingDto
 import sk.couriermap.model.GeoPoint
+import sk.couriermap.model.LastPosition
 import sk.couriermap.model.Track
 import sk.couriermap.util.ApiTime
 import kotlin.math.asin
@@ -26,13 +27,7 @@ object TrackBuilder {
     }
 
     fun build(courierId: Long, rows: List<TrackingDto>): Track? {
-        val fixes = rows.mapNotNull { row ->
-            val lat = row.lat ?: return@mapNotNull null
-            val lng = row.lng ?: return@mapNotNull null
-            if (lat == 0.0 && lng == 0.0) return@mapNotNull null
-            val t = ApiTime.millisOf(row.createdAt) ?: return@mapNotNull null
-            Fix(GeoPoint(lat, lng), t)
-        }.sortedBy { it.t }
+        val fixes = rows.mapNotNull(::fixOf).sortedBy { it.t }
         if (fixes.isEmpty()) return null
 
         val kept = withoutSpikes(fixes)
@@ -48,6 +43,18 @@ object TrackBuilder {
             lastAt = kept.last().t,
             points = fixes.size,
         )
+    }
+
+    /** The newest usable fix among [rows], or null when none has both coordinates and a time. */
+    fun latest(rows: List<TrackingDto>): LastPosition? =
+        rows.mapNotNull(::fixOf).maxByOrNull { it.t }?.let { LastPosition(it.at, it.t) }
+
+    private fun fixOf(row: TrackingDto): Fix? {
+        val lat = row.lat ?: return null
+        val lng = row.lng ?: return null
+        if (lat == 0.0 && lng == 0.0) return null
+        val t = ApiTime.millisOf(row.createdAt) ?: return null
+        return Fix(GeoPoint(lat, lng), t)
     }
 
     private fun isJump(a: Fix, b: Fix, km: Double = kmBetween(a.at, b.at)) =

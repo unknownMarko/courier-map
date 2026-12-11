@@ -16,6 +16,7 @@ import sk.couriermap.data.remote.TrackingDto
 import sk.couriermap.model.Courier
 import sk.couriermap.model.Depot
 import sk.couriermap.model.GeoPoint
+import sk.couriermap.model.LastPosition
 import sk.couriermap.model.Run
 import sk.couriermap.model.RunType
 import sk.couriermap.model.StatusLogEntry
@@ -78,10 +79,29 @@ class DispatchRepository(private val source: ApiSource) {
     suspend fun track(courierId: Long, day: LocalDate, force: Boolean = false): Track? =
         trackCache.get(courierId to day, force, { if (day < ApiTime.today()) TtlCache.FOREVER else OPEN_DAY_TTL_MS }) {
             val rows = source.list("/api/drivers-trackings", TrackingDto.serializer()) {
-                trackings(courierId, ApiTime.startOf(day), ApiTime.endOf(day))
+                trackings(courierId, ApiTime.trackingWire(ApiTime.startMillis(day)), ApiTime.trackingWire(ApiTime.endMillis(day)))
             }
             withContext(Dispatchers.Default) { TrackBuilder.build(courierId, rows) }
         }
+
+    /** The courier's last position on [day], from the day's whole track. */
+    suspend fun lastPosition(courierId: Long, day: LocalDate, force: Boolean = false): LastPosition? =
+        track(courierId, day, force)?.let { track ->
+            val point = track.last ?: return@let null
+            val at = track.lastAt ?: return@let null
+            LastPosition(point, at)
+        }
+
+    /**
+     * The courier's newest position on [day] from [after] on, or null when nothing came in. It fetches
+     * only those rows, so a live refresh does not download the whole day again.
+     */
+    suspend fun positionSince(courierId: Long, day: LocalDate, after: Long): LastPosition? {
+        val rows = source.list("/api/drivers-trackings", TrackingDto.serializer()) {
+            trackings(courierId, ApiTime.trackingWire(after), ApiTime.trackingWire(ApiTime.endMillis(day)))
+        }
+        return TrackBuilder.latest(rows)
+    }
 
     suspend fun statusLog(shipmentId: Long, force: Boolean = false): List<StatusLogEntry>? =
         statusLogCache.get(shipmentId, force, { STATUS_LOG_TTL_MS }) {
