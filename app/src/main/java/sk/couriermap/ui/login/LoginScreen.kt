@@ -1,8 +1,10 @@
 package sk.couriermap.ui.login
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +45,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -59,7 +68,11 @@ import sk.couriermap.ui.theme.Corner
 import sk.couriermap.ui.theme.CourierMapTheme
 
 /** Room kept free under the form for the server line, so a short screen does not put one over the other. */
-private val SERVER_LINE_SPACE = 56.dp
+private val SERVER_LINE_SPACE = 80.dp
+
+private val BRACKET_HEIGHT = 14.dp
+private val BRACKET_RADIUS = 8.dp
+private val BRACKET_STROKE = 1.5.dp
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
@@ -196,16 +209,53 @@ private fun LoginContent(
         }
 
         // Pinned to the bottom of the screen rather than the form: the keyboard covers it while typing.
-        Text(
-            if (server.isBlank()) stringResource(R.string.error_not_configured)
+        ServerFooter(
+            text = if (server.isBlank()) stringResource(R.string.error_not_configured)
             else stringResource(R.string.login_server, server.substringAfter("://")),
-            style = MaterialTheme.typography.bodySmall,
             color = if (server.isBlank()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = 28.dp, vertical = 20.dp),
+        )
+    }
+}
+
+/** The server line under a rounded bracket that runs a little wider than the text and turns up at both ends. */
+@Composable
+private fun ServerFooter(text: String, color: Color, modifier: Modifier = Modifier) {
+    val line = MaterialTheme.colorScheme.onSurface
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.width(IntrinsicSize.Max),
+    ) {
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(BRACKET_HEIGHT),
+        ) {
+            val stroke = BRACKET_STROKE.toPx()
+            val radius = BRACKET_RADIUS.toPx()
+            val left = stroke / 2
+            val right = size.width - stroke / 2
+            val bottom = size.height - stroke / 2
+            val bracket = Path().apply {
+                moveTo(left, 0f)
+                lineTo(left, bottom - radius)
+                arcTo(Rect(left, bottom - 2 * radius, left + 2 * radius, bottom), 180f, -90f, false)
+                lineTo(right - radius, bottom)
+                arcTo(Rect(right - 2 * radius, bottom - 2 * radius, right, bottom), 90f, -90f, false)
+                lineTo(right, 0f)
+            }
+            drawPath(bracket, line, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
     }
 }
