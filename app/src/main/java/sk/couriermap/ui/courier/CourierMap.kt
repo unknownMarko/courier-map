@@ -51,7 +51,6 @@ import sk.couriermap.model.Stop
 import sk.couriermap.model.Track
 import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
-import sk.couriermap.ui.theme.CourierMapTheme
 
 /** Stop colours, the same in light and dark mode. */
 private object MapColors {
@@ -87,7 +86,8 @@ fun CourierMap(
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     val currentOnSelect by rememberUpdatedState(onSelect)
-    val halo = if (CourierMapTheme.dark) Color(0xFF0F172A) else Color.White
+    // The casing parts the track from the roads beneath it, in the basemap's own black.
+    val halo = Color(0xFF0A0A0A)
 
     val stopData = remember(stops) { GeoJsonData.Features(stopFeatures(stops)) }
     val trackData = remember(track) { GeoJsonData.Features(trackFeatures(track)) }

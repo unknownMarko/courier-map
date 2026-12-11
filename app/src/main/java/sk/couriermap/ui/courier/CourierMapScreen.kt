@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -48,8 +49,8 @@ import sk.couriermap.ui.common.ErrorBanner
 import sk.couriermap.ui.common.formatKm
 import sk.couriermap.ui.common.formatShortDay
 import sk.couriermap.ui.common.formatTime
+import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.theme.Corner
-import sk.couriermap.ui.theme.CourierMapTheme
 import sk.couriermap.ui.theme.courierColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +58,7 @@ import sk.couriermap.ui.theme.courierColor
 fun CourierMapScreen(viewModel: CourierMapViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val courier = state.courier
-    val color = courier?.let { courierColor(it.colorIndex, CourierMapTheme.dark) } ?: MaterialTheme.colorScheme.primary
+    val color = courier?.let { courierColor(it.colorIndex, MapStyle.DARK) } ?: Color.White
 
     // Fit the camera once when the first stops or track arrive; the button asks for it again.
     var fitSignal by rememberSaveable { mutableIntStateOf(0) }

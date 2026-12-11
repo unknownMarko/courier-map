@@ -10,7 +10,6 @@ import org.maplibre.spatialk.geojson.BoundingBox
 import org.maplibre.spatialk.geojson.Position
 import sk.couriermap.BuildConfig
 import sk.couriermap.ui.common.currentLocale
-import sk.couriermap.ui.theme.CourierMapTheme
 import java.util.concurrent.ConcurrentHashMap
 
 object MapStyle {
@@ -24,16 +23,21 @@ object MapStyle {
     private val cache = ConcurrentHashMap<String, BaseStyle>()
 
     /**
-     * The bundled Protomaps style for [dark] mode with labels in [language], pointed at the map server
-     * from MAP_URL. Without a map server the map shows only the app's own layers.
+     * The basemap is black in both the light and the dark theme, so whatever the app draws on it must
+     * read on a dark background: couriers take their lighter colours, outlines stay dark.
      */
-    fun load(context: Context, dark: Boolean, language: String): BaseStyle {
+    const val DARK = true
+
+    /**
+     * The bundled Protomaps style with labels in [language], pointed at the map server from MAP_URL.
+     * Without a map server the map shows only the app's own layers.
+     */
+    fun load(context: Context, language: String): BaseStyle {
         val server = BuildConfig.MAP_URL
         if (server.isBlank()) return BaseStyle.Empty
-        val flavor = if (dark) "dark" else "light"
         val lang = language.takeIf { it in LABEL_LANGUAGES } ?: "en"
-        return cache.getOrPut("$flavor/$lang") {
-            val json = context.assets.open("map/style-$flavor.json").bufferedReader().use { it.readText() }
+        return cache.getOrPut(lang) {
+            val json = context.assets.open("map/style-black.json").bufferedReader().use { it.readText() }
             BaseStyle.Json(
                 json.replace("@MAP_URL@", server).replace("\"name:sk\"", "\"name:$lang\""),
             )
@@ -44,7 +48,6 @@ object MapStyle {
 @Composable
 fun rememberMapStyle(): BaseStyle {
     val context = LocalContext.current
-    val dark = CourierMapTheme.dark
     val language = currentLocale().language
-    return remember(dark, language) { MapStyle.load(context.applicationContext, dark, language) }
+    return remember(language) { MapStyle.load(context.applicationContext, language) }
 }

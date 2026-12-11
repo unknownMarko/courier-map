@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import sk.couriermap.ui.common.ErrorBanner
+import sk.couriermap.ui.common.LightStatusBarIcons
 import java.time.LocalDate
 
 /** How much of the window the expanded courier sheet may cover, so the map stays in sight above it. */
@@ -60,6 +61,9 @@ fun DispatchScreen(
     val sheet = scaffoldState.bottomSheetState
     val expanded = sheet.targetValue == SheetValue.Expanded
     val scope = rememberCoroutineScope()
+
+    // The black map runs under the status bar.
+    LightStatusBarIcons()
 
     BackHandler(enabled = expanded) {
         scope.launch { sheet.partialExpand() }
