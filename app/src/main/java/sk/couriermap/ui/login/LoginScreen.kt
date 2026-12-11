@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -221,14 +219,14 @@ private fun LoginContent(
     }
 }
 
-/** The server line under a rounded bracket that runs a little wider than the text and turns up at both ends. */
+/** The server line under a rounded bracket that spans the screen, in line with the form, and turns up at both ends. */
 @Composable
 private fun ServerFooter(text: String, color: Color, modifier: Modifier = Modifier) {
     val line = MaterialTheme.colorScheme.onSurface
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.width(IntrinsicSize.Max),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Canvas(
             Modifier
@@ -255,7 +253,6 @@ private fun ServerFooter(text: String, color: Color, modifier: Modifier = Modifi
             style = MaterialTheme.typography.bodySmall,
             color = color,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 20.dp),
         )
     }
 }
