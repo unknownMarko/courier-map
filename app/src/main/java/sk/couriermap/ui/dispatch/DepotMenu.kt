@@ -48,6 +48,9 @@ private val MENU_WIDTH = 264.dp
 /** The space a dropdown menu leaves above its first row and below its last. */
 private val MENU_EDGE = 8.dp
 
+/** The room above and below the signed-in user's name and email. */
+private val USER_SPACE = 16.dp
+
 /** Lower than a depot row: logging out ends the session rather than being one of the menu's choices. */
 private val LOGOUT_HEIGHT = 40.dp
 
@@ -135,8 +138,8 @@ fun DepotMenu(
 @Composable
 private fun UserHeader(session: Session) {
     val color = MaterialTheme.colorScheme.onSurface
-    // The menu's own edge is the room above it, so it takes only as much again below.
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = MENU_EDGE)) {
+    // The menu's own edge is part of the room above, so the header adds only the rest of it there.
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = USER_SPACE - MENU_EDGE, bottom = USER_SPACE)) {
         Text(session.name, style = MaterialTheme.typography.titleSmall, color = color)
         Text(session.email, style = MaterialTheme.typography.bodySmall, color = color)
     }
