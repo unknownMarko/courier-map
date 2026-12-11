@@ -1,20 +1,21 @@
 package sk.couriermap.ui.login
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -32,7 +33,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,6 +57,9 @@ import sk.couriermap.data.auth.LoginError
 import sk.couriermap.ui.common.BrandMark
 import sk.couriermap.ui.theme.Corner
 import sk.couriermap.ui.theme.CourierMapTheme
+
+/** Room kept free under the form for the server line, so a short screen does not put one over the other. */
+private val SERVER_LINE_SPACE = 56.dp
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
@@ -82,47 +86,34 @@ private fun LoginContent(
     var showPassword by rememberSaveable { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier
+        Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding()
-            .imePadding()
-            .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.Center,
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        Column(
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .widthIn(max = 420.dp)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = SERVER_LINE_SPACE),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BrandMark()
-                Column(Modifier.padding(start = 12.dp)) {
-                    Text(
-                        stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        stringResource(R.string.app_tagline),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            Surface(
-                shape = Corner.surface,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .widthIn(max = 400.dp)
+                    .padding(horizontal = 28.dp, vertical = 24.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(stringResource(R.string.login_title), style = MaterialTheme.typography.titleMedium)
+                BrandMark(size = 56.dp)
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(40.dp))
 
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         state = email,
                         label = { Text(stringResource(R.string.login_email)) },
@@ -184,8 +175,9 @@ private fun LoginContent(
                         enabled = canSubmit,
                         shape = Corner.control,
                         modifier = Modifier
+                            .padding(top = 8.dp)
                             .fillMaxWidth()
-                            .height(48.dp),
+                            .height(52.dp),
                     ) {
                         if (state.submitting) {
                             CircularProgressIndicator(
@@ -196,19 +188,25 @@ private fun LoginContent(
                             Spacer(Modifier.size(12.dp))
                             Text(stringResource(R.string.login_submitting))
                         } else {
-                            Text(stringResource(R.string.login_submit))
+                            Text(stringResource(R.string.login_submit), fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
-
-            Text(
-                if (server.isBlank()) stringResource(R.string.error_not_configured)
-                else stringResource(R.string.login_server, server.substringAfter("://")),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (server.isBlank()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+
+        // Pinned to the bottom of the screen rather than the form: the keyboard covers it while typing.
+        Text(
+            if (server.isBlank()) stringResource(R.string.error_not_configured)
+            else stringResource(R.string.login_server, server.substringAfter("://")),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (server.isBlank()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = 28.dp, vertical = 20.dp),
+        )
     }
 }
 

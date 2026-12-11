@@ -19,22 +19,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sk.couriermap.R
-import sk.couriermap.ui.theme.Brand
 import sk.couriermap.ui.theme.Corner
 
-/** The app's mark: a map pin on the brand green. */
+/** The app's mark: a map pin, white on black (inverted in dark mode). */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(
         modifier = modifier
             .size(size)
-            .background(Brand, Corner.surface),
+            .background(MaterialTheme.colorScheme.primary, Corner.surface),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             Icons.Outlined.LocationOn,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(size * 0.55f),
         )
     }

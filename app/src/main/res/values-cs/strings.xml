@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_tagline">Dispečerská mapa kurýrů</string>
 
-    <string name="login_title">Přihlášení</string>
     <string name="login_email">E-mail</string>
     <string name="login_password">Heslo</string>
     <string name="login_show_password">Zobrazit heslo</string>
