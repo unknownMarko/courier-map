@@ -49,6 +49,7 @@ import org.maplibre.spatialk.geojson.Position
 import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.Stop
 import sk.couriermap.model.Track
+import sk.couriermap.ui.map.MapAttribution
 import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
 
@@ -227,7 +228,7 @@ fun CourierMap(
                 }
             }
         },
-    )
+    ) { MapAttribution() }
 }
 
 /** A stop's radius: numbered stops are a little larger so the number fits inside. */

@@ -13,6 +13,7 @@ import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.spatialk.geojson.BoundingBox
 import sk.couriermap.model.GeoPoint
+import sk.couriermap.ui.map.MapAttribution
 import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
 
@@ -47,7 +48,7 @@ fun DispatchMap(
         framed = target
     }
 
-    MaplibreMap(modifier = modifier, state = mapState, viewportInsets = viewportInsets)
+    MaplibreMap(modifier = modifier, state = mapState, viewportInsets = viewportInsets) { MapAttribution() }
 }
 
 private fun areaAround(center: GeoPoint) = BoundingBox(
