@@ -35,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import sk.couriermap.ui.common.ErrorBanner
 import sk.couriermap.ui.common.LightStatusBarIcons
+import sk.couriermap.ui.theme.DarkColors
+import sk.couriermap.ui.theme.CourierMapTheme
 import java.time.LocalDate
 
 /** How much of the window the expanded courier sheet may cover, so the map stays in sight above it. */
@@ -90,24 +92,29 @@ fun DispatchScreen(
         modifier = Modifier.onSizeChanged { layoutHeight = it.height },
         scaffoldState = scaffoldState,
         sheetPeekHeight = peek,
-        sheetDragHandle = { CourierSheetHandle() },
+        // The sheet is dark in both themes, like the map it sits on.
+        sheetContainerColor = DarkColors.surface,
+        sheetContentColor = DarkColors.onSurface,
+        sheetDragHandle = { CourierMapTheme(darkTheme = true) { CourierSheetHandle() } },
         sheetContent = {
-            CourierSheet(
-                state = state,
-                expanded = expanded,
-                reveal = reveal,
-                onToggle = {
-                    scope.launch {
-                        if (sheet.currentValue == SheetValue.Expanded) sheet.partialExpand() else sheet.expand()
-                    }
-                },
-                onRefresh = viewModel::refresh,
-                onSelectDay = viewModel::selectDay,
-                onPreviousDay = viewModel::previousDay,
-                onNextDay = viewModel::nextDay,
-                onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
-                modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
-            )
+            CourierMapTheme(darkTheme = true) {
+                CourierSheet(
+                    state = state,
+                    expanded = expanded,
+                    reveal = reveal,
+                    onToggle = {
+                        scope.launch {
+                            if (sheet.currentValue == SheetValue.Expanded) sheet.partialExpand() else sheet.expand()
+                        }
+                    },
+                    onRefresh = viewModel::refresh,
+                    onSelectDay = viewModel::selectDay,
+                    onPreviousDay = viewModel::previousDay,
+                    onNextDay = viewModel::nextDay,
+                    onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
+                    modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
+                )
+            }
         },
     ) {
         // The map fills the screen, under the status bar and the sheet; the framing keeps clear of the
