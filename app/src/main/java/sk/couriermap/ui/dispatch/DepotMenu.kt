@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import sk.couriermap.R
 import sk.couriermap.model.Depot
@@ -43,6 +44,9 @@ private val PILL = RoundedCornerShape(percent = 50)
 
 /** Wide enough for depot names and the account to read comfortably, yet well short of the screen. */
 private val MENU_WIDTH = 264.dp
+
+/** The space a dropdown menu leaves above its first row and below its last. */
+private val MENU_EDGE = 8.dp
 
 /** Lower than a depot row: logging out ends the session rather than being one of the menu's choices. */
 private val LOGOUT_HEIGHT = 40.dp
@@ -91,6 +95,8 @@ fun DepotMenu(
             expanded = open,
             onDismissRequest = { open = false },
             shape = Corner.surface,
+            // Opens a little below the pill rather than flush against it.
+            offset = DpOffset(x = 0.dp, y = MENU_EDGE),
             modifier = Modifier.width(MENU_WIDTH),
         ) {
             session?.let { UserHeader(it) }
@@ -108,7 +114,8 @@ fun DepotMenu(
                     }
                 }
             }
-            HorizontalDivider()
+            // As much room above the logout row as the menu leaves below it.
+            HorizontalDivider(Modifier.padding(bottom = MENU_EDGE))
             val danger = MaterialTheme.colorScheme.error
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_logout)) },
@@ -124,15 +131,13 @@ fun DepotMenu(
     }
 }
 
+/** The signed-in user, in the menu's full text colour: the menu itself would draw it grey. */
 @Composable
 private fun UserHeader(session: Session) {
+    val color = MaterialTheme.colorScheme.onSurface
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(session.name, style = MaterialTheme.typography.titleSmall)
-        Text(
-            session.email,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(session.name, style = MaterialTheme.typography.titleSmall, color = color)
+        Text(session.email, style = MaterialTheme.typography.bodySmall, color = color)
     }
 }
 
