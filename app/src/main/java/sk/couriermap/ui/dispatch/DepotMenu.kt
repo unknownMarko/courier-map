@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +21,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +40,12 @@ import sk.couriermap.model.Session
 import sk.couriermap.ui.theme.Corner
 
 private val PILL = RoundedCornerShape(percent = 50)
+
+/** Wide enough for depot names and the account to read comfortably, yet well short of the screen. */
+private val MENU_WIDTH = 264.dp
+
+/** Lower than a depot row: logging out ends the session rather than being one of the menu's choices. */
+private val LOGOUT_HEIGHT = 40.dp
 
 /**
  * The depot the dispatcher is looking at, as a pill floating over the map. Its menu switches depots
@@ -79,7 +87,12 @@ fun DepotMenu(
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = Corner.surface) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            shape = Corner.surface,
+            modifier = Modifier.width(MENU_WIDTH),
+        ) {
             session?.let { UserHeader(it) }
             if (!locked) {
                 HorizontalDivider()
@@ -96,9 +109,12 @@ fun DepotMenu(
                 }
             }
             HorizontalDivider()
+            val danger = MaterialTheme.colorScheme.error
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_logout)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null) },
+                colors = MenuDefaults.itemColors(textColor = danger, leadingIconColor = danger),
+                modifier = Modifier.height(LOGOUT_HEIGHT),
                 onClick = {
                     open = false
                     onLogout()
