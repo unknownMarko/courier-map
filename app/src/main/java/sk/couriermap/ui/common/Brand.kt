@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Icon
@@ -19,7 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sk.couriermap.R
-import sk.couriermap.ui.theme.Corner
+
+/** Rounded in proportion, so the mark keeps its look from the top bar to the login screen. */
+private val MARK_SHAPE = RoundedCornerShape(percent = 22)
 
 /** The app's mark: a map pin, white on black (inverted in dark mode). */
 @Composable
@@ -27,7 +30,7 @@ fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(
         modifier = modifier
             .size(size)
-            .background(MaterialTheme.colorScheme.primary, Corner.surface),
+            .background(MaterialTheme.colorScheme.primary, MARK_SHAPE),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
