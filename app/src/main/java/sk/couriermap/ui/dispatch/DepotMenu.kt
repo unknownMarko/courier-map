@@ -2,11 +2,13 @@ package sk.couriermap.ui.dispatch
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.ArrowDropDown
@@ -18,6 +20,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,8 +37,10 @@ import sk.couriermap.model.Depot
 import sk.couriermap.model.Session
 import sk.couriermap.ui.theme.Corner
 
+private val PILL = RoundedCornerShape(percent = 50)
+
 /**
- * The depot the dispatcher is looking at, on the right of the top bar. Its menu switches depots
+ * The depot the dispatcher is looking at, as a pill floating over the map. Its menu switches depots
  * (unless the account is [locked] to its own) and holds the signed-in user with a way to log out.
  */
 @Composable
@@ -47,28 +52,32 @@ fun DepotMenu(
     session: Session?,
     onSelect: (Long?) -> Unit,
     onLogout: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var open by remember { mutableStateOf(false) }
 
-    Box {
-        TextButton(
-            onClick = { open = true },
-            shape = Corner.control,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-        ) {
-            Icon(Icons.Outlined.Warehouse, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                depotName ?: stringResource(R.string.depot_all),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 180.dp),
-            )
-            Icon(
-                Icons.Outlined.ArrowDropDown,
-                contentDescription = if (locked) null else stringResource(R.string.depot_choose),
-            )
+    Box(modifier) {
+        Surface(shape = PILL, color = MaterialTheme.colorScheme.surface, shadowElevation = 3.dp) {
+            TextButton(
+                onClick = { open = true },
+                shape = PILL,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                contentPadding = PaddingValues(start = 14.dp, end = 8.dp),
+            ) {
+                Icon(Icons.Outlined.Warehouse, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    depotName ?: stringResource(R.string.depot_all),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 180.dp),
+                )
+                Icon(
+                    Icons.Outlined.ArrowDropDown,
+                    contentDescription = if (locked) null else stringResource(R.string.depot_choose),
+                )
+            }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = Corner.surface) {
             session?.let { UserHeader(it) }

@@ -8,14 +8,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,7 +33,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import sk.couriermap.ui.common.BrandLogo
 import sk.couriermap.ui.common.ErrorBanner
 import java.time.LocalDate
 
@@ -41,9 +42,12 @@ private const val SHEET_MAX_FRACTION = 0.7f
 /** How far the sheet is pulled up before the content below its header shows in full. */
 private val REVEAL_DISTANCE = 32.dp
 
+/** Room under the status bar that the map's framing leaves for the depot pill floating there. */
+private val TOP_CLEARANCE = 64.dp
+
 /**
- * Where a signed-in dispatcher lands: the depot's map under a bar with the logo and the depot, and the
- * day's couriers in a sheet that pulls up from the bottom.
+ * Where a signed-in dispatcher lands: the depot's map across the whole screen with the depot floating at
+ * its top right, and the day's couriers in a sheet that pulls up from the bottom.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +67,7 @@ fun DispatchScreen(
 
     val density = LocalDensity.current
     val peek = CourierSheetPeek + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     // The sheet's offset is its top within the scaffold, so collapsed it sits at the height minus the peek.
@@ -82,22 +87,6 @@ fun DispatchScreen(
         scaffoldState = scaffoldState,
         sheetPeekHeight = peek,
         sheetDragHandle = { CourierSheetHandle() },
-        topBar = {
-            TopAppBar(
-                title = { BrandLogo() },
-                actions = {
-                    DepotMenu(
-                        depots = state.depots,
-                        depotId = state.depotId,
-                        depotName = state.depotName,
-                        locked = state.depotLocked,
-                        session = state.session,
-                        onSelect = viewModel::selectDepot,
-                        onLogout = viewModel::logout,
-                    )
-                },
-            )
-        },
         sheetContent = {
             CourierSheet(
                 state = state,
@@ -116,27 +105,39 @@ fun DispatchScreen(
                 modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
             )
         },
-    ) { padding ->
-        // The map runs on under the sheet; only its collapsed part is kept out of the framing.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(top = padding.calculateTopPadding()),
-        ) {
+    ) {
+        // The map fills the screen, under the status bar and the sheet; the framing keeps clear of the
+        // status bar, the depot pill and the collapsed sheet.
+        Box(Modifier.fillMaxSize()) {
             DispatchMap(
                 center = state.depotCenter,
                 ready = state.depotKnown,
-                viewportInsets = PaddingValues(bottom = peek),
+                viewportInsets = PaddingValues(top = statusBarTop + TOP_CLEARANCE, bottom = peek),
                 modifier = Modifier.fillMaxSize(),
             )
             Column(
                 Modifier
                     .align(Alignment.TopCenter)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars),
             ) {
-                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                Box(Modifier.fillMaxWidth().height(4.dp)) {
+                    if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                DepotMenu(
+                    depots = state.depots,
+                    depotId = state.depotId,
+                    depotName = state.depotName,
+                    locked = state.depotLocked,
+                    session = state.session,
+                    onSelect = viewModel::selectDepot,
+                    onLogout = viewModel::logout,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                )
                 state.error?.let {
-                    ErrorBanner(it, onRetry = viewModel::refresh, modifier = Modifier.padding(12.dp))
+                    ErrorBanner(it, onRetry = viewModel::refresh, modifier = Modifier.padding(horizontal = 12.dp))
                 }
             }
         }
