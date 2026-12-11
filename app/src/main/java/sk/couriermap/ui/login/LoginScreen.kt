@@ -1,6 +1,5 @@
 package sk.couriermap.ui.login
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,16 +7,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -42,13 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -63,14 +61,12 @@ import sk.couriermap.R
 import sk.couriermap.data.auth.LoginError
 import sk.couriermap.ui.common.BrandMark
 import sk.couriermap.ui.theme.Corner
+import sk.couriermap.ui.theme.DarkColors
 import sk.couriermap.ui.theme.CourierMapTheme
+import sk.couriermap.ui.theme.LightColors
 
-/** Room kept free under the form for the server line, so a short screen does not put one over the other. */
-private val SERVER_LINE_SPACE = 80.dp
-
-private val BRACKET_HEIGHT = 14.dp
-private val BRACKET_RADIUS = 8.dp
-private val BRACKET_STROKE = 1.5.dp
+/** The sheet under the form, rounded at the bottom where the dark footer rises along the screen's edges. */
+private val SHEET_SHAPE = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
 
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
@@ -96,18 +92,23 @@ private fun LoginContent(
 ) {
     var showPassword by rememberSaveable { mutableStateOf(false) }
 
-    Box(
+    // The form sits on a sheet with rounded bottom corners over a dark footer, which rises at the screen's
+    // edges. The footer stays at the bottom of the screen, so the keyboard covers it while typing.
+    Column(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.inverseSurface),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = SERVER_LINE_SPACE),
+                .weight(1f)
+                .fillMaxWidth()
+                .clip(SHEET_SHAPE)
+                .background(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -206,55 +207,29 @@ private fun LoginContent(
             }
         }
 
-        // Pinned to the bottom of the screen rather than the form: the keyboard covers it while typing.
         ServerFooter(
             text = if (server.isBlank()) stringResource(R.string.error_not_configured)
             else stringResource(R.string.login_server, server.substringAfter("://")),
-            color = if (server.isBlank()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 28.dp, vertical = 20.dp),
+            error = server.isBlank(),
         )
     }
 }
 
-/** The server line under a rounded bracket that spans the screen, in line with the form, and turns up at both ends. */
+/** The server the app signs in to, light on the dark footer; red when no server is configured. */
 @Composable
-private fun ServerFooter(text: String, color: Color, modifier: Modifier = Modifier) {
-    val line = MaterialTheme.colorScheme.onSurface
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(BRACKET_HEIGHT),
-        ) {
-            val stroke = BRACKET_STROKE.toPx()
-            val radius = BRACKET_RADIUS.toPx()
-            val left = stroke / 2
-            val right = size.width - stroke / 2
-            val bottom = size.height - stroke / 2
-            val bracket = Path().apply {
-                moveTo(left, 0f)
-                lineTo(left, bottom - radius)
-                arcTo(Rect(left, bottom - 2 * radius, left + 2 * radius, bottom), 180f, -90f, false)
-                lineTo(right - radius, bottom)
-                arcTo(Rect(right - 2 * radius, bottom - 2 * radius, right, bottom), 90f, -90f, false)
-                lineTo(right, 0f)
-            }
-            drawPath(bracket, line, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        }
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            color = color,
-            textAlign = TextAlign.Center,
-        )
-    }
+private fun ServerFooter(text: String, error: Boolean) {
+    // The footer takes the inverse colours, so its error red comes from the opposite scheme.
+    val errorColor = if (CourierMapTheme.dark) LightColors.error else DarkColors.error
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (error) errorColor else MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.8f),
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = 28.dp, vertical = 18.dp),
+    )
 }
 
 @Composable
