@@ -135,7 +135,8 @@ fun DepotMenu(
 @Composable
 private fun UserHeader(session: Session) {
     val color = MaterialTheme.colorScheme.onSurface
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    // The menu's own edge is the room above it, so it takes only as much again below.
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = MENU_EDGE)) {
         Text(session.name, style = MaterialTheme.typography.titleSmall, color = color)
         Text(session.email, style = MaterialTheme.typography.bodySmall, color = color)
     }
