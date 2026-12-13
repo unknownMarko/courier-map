@@ -74,6 +74,9 @@
     <string name="result_failed">Failed</string>
     <string name="result_pending">Pending</string>
 
+    <string name="stops_show">Show stops</string>
+    <string name="stops_hide">Hide stops</string>
+    <string name="stop_unknown">Unknown stop</string>
     <string name="stop_delivery">Delivery</string>
     <string name="stop_pickup">Pickup</string>
     <string name="stop_order">Stop %1$d</string>

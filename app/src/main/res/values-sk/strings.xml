@@ -76,6 +76,9 @@
     <string name="result_failed">Neúspešné</string>
     <string name="result_pending">Čaká</string>
 
+    <string name="stops_show">Zobraziť zastávky</string>
+    <string name="stops_hide">Skryť zastávky</string>
+    <string name="stop_unknown">Neznáma zastávka</string>
     <string name="stop_delivery">Doručenie</string>
     <string name="stop_pickup">Vyzdvihnutie</string>
     <string name="stop_order">Zastávka %1$d</string>

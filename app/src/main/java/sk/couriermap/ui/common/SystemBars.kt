@@ -2,22 +2,20 @@ package sk.couriermap.ui.common
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 /**
- * Light status bar icons while the calling screen is shown, for a screen whose content runs dark under
- * the status bar. The icons go back to how they were when the screen leaves.
+ * Light status bar icons over dark content, dark icons over light content. Call it from one place only,
+ * the navigation host, which knows the screen being shown: two screens setting and restoring the icons
+ * themselves undo each other, as the one leaving restores after the one arriving has set.
  */
 @Composable
-fun LightStatusBarIcons() {
+fun StatusBarIcons(light: Boolean) {
     val activity = LocalActivity.current ?: return
     val view = LocalView.current
-    DisposableEffect(activity, view) {
-        val controller = WindowCompat.getInsetsController(activity.window, view)
-        val previous = controller.isAppearanceLightStatusBars
-        controller.isAppearanceLightStatusBars = false
-        onDispose { controller.isAppearanceLightStatusBars = previous }
+    SideEffect {
+        WindowCompat.getInsetsController(activity.window, view).isAppearanceLightStatusBars = !light
     }
 }

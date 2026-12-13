@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
@@ -70,6 +71,7 @@ private val NAME_HALO = Color(0xFF0A0A0A)
  * stays where the user left it.
  */
 @Composable
+@UiComposable
 fun DispatchMap(
     center: GeoPoint?,
     ready: Boolean,
