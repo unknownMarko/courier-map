@@ -1,6 +1,5 @@
-// Writes app/src/main/assets/map/style-black.json, the Protomaps basemap in its
-// black flavour. The app's map is dark in both themes, so the couriers' colours
-// stand out against it.
+// Writes app/src/main/assets/map/style-{light,black}.json, the Protomaps basemap
+// in its light flavour for the app's light theme and its black one for the dark.
 //
 // The app fills in the placeholders when it loads a style:
 //   @MAP_URL@  the map server from MAP_URL (basemap, fonts, sprites)
@@ -13,7 +12,7 @@ const MAP_URL = '@MAP_URL@';
 const out = new URL('../../app/src/main/assets/map/', import.meta.url);
 
 // A stronger country border drawn over the basemap, as on the web map.
-const countryBorder = () => ({
+const countryBorder = (dark) => ({
   id: 'country-border',
   type: 'line',
   source: SOURCE,
@@ -21,14 +20,14 @@ const countryBorder = () => ({
   filter: ['==', ['get', 'kind'], 'country'],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: {
-    'line-color': '#8c8c8c',
+    'line-color': dark ? '#8c8c8c' : '#5c5c5c',
     'line-opacity': 0.75,
     'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.2, 8, 2, 12, 3, 16, 4],
   },
 });
 
 mkdirSync(out, { recursive: true });
-for (const flavor of ['black']) {
+for (const flavor of ['light', 'black']) {
   const style = {
     version: 8,
     glyphs: `${MAP_URL}/map-assets/fonts/{fontstack}/{range}.pbf`,
@@ -40,7 +39,7 @@ for (const flavor of ['black']) {
         attribution: '<a href="https://openstreetmap.org/copyright">© OpenStreetMap</a>',
       },
     },
-    layers: [...layers(SOURCE, namedFlavor(flavor), { lang: 'sk' }), countryBorder()],
+    layers: [...layers(SOURCE, namedFlavor(flavor), { lang: 'sk' }), countryBorder(flavor === 'black')],
   };
   writeFileSync(new URL(`style-${flavor}.json`, out), `${JSON.stringify(style)}\n`);
   console.log(`style-${flavor}.json: ${style.layers.length} layers`);

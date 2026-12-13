@@ -8,8 +8,8 @@ import androidx.core.view.WindowCompat
 
 /**
  * Light status bar icons over dark content, dark icons over light content. Call it from one place only,
- * the navigation host, which knows the screen being shown: two screens setting and restoring the icons
- * themselves undo each other, as the one leaving restores after the one arriving has set.
+ * the navigation host: two screens setting and restoring the icons themselves undo each other, as the
+ * one leaving restores after the one arriving has set.
  */
 @Composable
 fun StatusBarIcons(light: Boolean) {

@@ -51,8 +51,10 @@ import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.Stop
 import sk.couriermap.model.Track
 import sk.couriermap.ui.map.MapAttribution
+import sk.couriermap.ui.map.MapCurtain
 import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
+import sk.couriermap.ui.theme.CourierMapTheme
 
 /** Stop colours, the same in light and dark mode. */
 private object MapColors {
@@ -89,8 +91,8 @@ fun CourierMap(
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     val currentOnSelect by rememberUpdatedState(onSelect)
-    // The casing parts the track from the roads beneath it, in the basemap's own black.
-    val halo = Color(0xFF0A0A0A)
+    // The casing parts the track from the roads beneath it, in the basemap's own black or white.
+    val halo = if (CourierMapTheme.dark) Color(0xFF0A0A0A) else Color.White
 
     val stopData = remember(stops) { GeoJsonData.Features(stopFeatures(stops)) }
     val trackData = remember(track) { GeoJsonData.Features(trackFeatures(track)) }
@@ -230,7 +232,10 @@ fun CourierMap(
                 }
             }
         },
-    ) { MapAttribution() }
+    ) {
+        MapCurtain()
+        MapAttribution()
+    }
 }
 
 /** A stop's radius: numbered stops are a little larger so the number fits inside. */

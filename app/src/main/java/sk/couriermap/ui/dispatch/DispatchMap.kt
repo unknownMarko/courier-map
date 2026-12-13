@@ -42,8 +42,10 @@ import sk.couriermap.model.Courier
 import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.LastPosition
 import sk.couriermap.ui.map.MapAttribution
+import sk.couriermap.ui.map.MapCurtain
 import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
+import sk.couriermap.ui.theme.CourierMapTheme
 import sk.couriermap.ui.theme.courierColor
 
 /** How far around a depot the map frames, in degrees: roughly the area its couriers drive. */
@@ -59,8 +61,9 @@ private val FONT = const(MapStyle.LabelFont)
 /** The outline around a courier's dot, as on the courier's own map. */
 private val STROKE = Color.White
 
-/** The halo behind a courier's name, in the basemap's own black. */
-private val NAME_HALO = Color(0xFF0A0A0A)
+/** A courier's name and the halo behind it, which takes the basemap's own black or white. */
+private val NAME_DARK = Color(0xFF0A0A0A)
+private val NAME_LIGHT = Color.White
 
 /**
  * The dispatch overview map, framed on the depot's area or, for all depots, on Slovakia, with each
@@ -82,7 +85,10 @@ fun DispatchMap(
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     val currentOnOpen by rememberUpdatedState(onOpenCourier)
-    val courierData = remember(couriers, positions) { GeoJsonData.Features(courierFeatures(couriers, positions)) }
+    val dark = CourierMapTheme.dark
+    val courierData = remember(couriers, positions, dark) {
+        GeoJsonData.Features(courierFeatures(couriers, positions, dark))
+    }
 
     val mapState = rememberMapState(baseStyle = rememberMapStyle(), initialCameraPosition = MapStyle.Home) {
         val source = rememberGeoJsonSource(courierData)
@@ -107,8 +113,8 @@ fun DispatchMap(
             textField = feature["name"].convertToString(),
             textFont = FONT,
             textSize = const(12.sp),
-            textColor = const(STROKE),
-            textHaloColor = const(NAME_HALO),
+            textColor = const(if (dark) NAME_LIGHT else NAME_DARK),
+            textHaloColor = const(if (dark) NAME_DARK else NAME_LIGHT),
             textHaloWidth = const(1.5.dp),
             textAnchor = const(SymbolAnchor.Top),
             textOffset = textOffset(0.em, 1.1.em),
@@ -124,17 +130,21 @@ fun DispatchMap(
         framed = target
     }
 
-    MaplibreMap(modifier = modifier, state = mapState, viewportInsets = viewportInsets) { MapAttribution() }
+    MaplibreMap(modifier = modifier, state = mapState, viewportInsets = viewportInsets) {
+        MapCurtain()
+        MapAttribution()
+    }
 }
 
 /** One point per placed courier, carrying what the layers draw: their id, name and map colour. */
 private fun courierFeatures(
     couriers: List<Courier>,
     positions: Map<Long, LastPosition>,
+    dark: Boolean,
 ): FeatureCollection<Point, JsonObject> = FeatureCollection(
     couriers.mapNotNull { courier ->
         val position = positions[courier.id] ?: return@mapNotNull null
-        val color = courierColor(courier.colorIndex, MapStyle.DARK).toArgb() and 0xFFFFFF
+        val color = courierColor(courier.colorIndex, dark).toArgb() and 0xFFFFFF
         Feature(
             geometry = Point(Position(longitude = position.point.lng, latitude = position.point.lat)),
             properties = buildJsonObject {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
@@ -38,8 +39,6 @@ import sk.couriermap.ui.common.SHEET_MAX_FRACTION
 import sk.couriermap.ui.common.SheetHandle
 import sk.couriermap.ui.common.SheetPeek
 import sk.couriermap.ui.common.rememberSheetReveal
-import sk.couriermap.ui.theme.DarkColors
-import sk.couriermap.ui.theme.CourierMapTheme
 
 /** Room under the status bar that the map's framing leaves for the menu buttons floating there. */
 private val TOP_CLEARANCE = 64.dp
@@ -75,38 +74,35 @@ fun DispatchScreen(
         modifier = reveal.modifier,
         scaffoldState = scaffoldState,
         sheetPeekHeight = peek,
-        // The sheet is dark in both themes, like the map it sits on.
-        sheetContainerColor = DarkColors.surface,
-        sheetContentColor = DarkColors.onSurface,
-        sheetDragHandle = { CourierMapTheme(darkTheme = true) { SheetHandle() } },
+        sheetContainerColor = MaterialTheme.colorScheme.surface,
+        sheetContentColor = MaterialTheme.colorScheme.onSurface,
+        sheetDragHandle = { SheetHandle() },
         sheetContent = {
-            CourierMapTheme(darkTheme = true) {
-                CourierSheet(
-                    state = state,
-                    expanded = expanded,
-                    reveal = reveal::fraction,
-                    onToggle = {
-                        scope.launch {
-                            if (sheet.currentValue == SheetValue.Expanded) sheet.partialExpand() else sheet.expand()
-                        }
-                    },
-                    onRefresh = viewModel::refresh,
-                    onSelectDay = viewModel::selectDay,
-                    onPreviousDay = viewModel::previousDay,
-                    onNextDay = viewModel::nextDay,
-                    onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
-                    modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
-                )
-            }
+            CourierSheet(
+                state = state,
+                expanded = expanded,
+                reveal = reveal::fraction,
+                onToggle = {
+                    scope.launch {
+                        if (sheet.currentValue == SheetValue.Expanded) sheet.partialExpand() else sheet.expand()
+                    }
+                },
+                onRefresh = viewModel::refresh,
+                onSelectDay = viewModel::selectDay,
+                onPreviousDay = viewModel::previousDay,
+                onNextDay = viewModel::nextDay,
+                onOpen = { onOpenCourier(it.id, state.day, state.depotId) },
+                modifier = Modifier.heightIn(max = windowHeight * SHEET_MAX_FRACTION),
+            )
         },
     ) {
         // The map fills the screen, under the status bar and the sheet; the framing keeps clear of the
-        // status bar, the menu buttons and the collapsed sheet. Black behind it, so the screen does not
-        // flash white before the map's first frame.
+        // status bar, the menu buttons and the collapsed sheet. The theme's background shows until the map
+        // draws its first frame.
         Box(
             Modifier
                 .fillMaxSize()
-                .background(DarkColors.background),
+                .background(MaterialTheme.colorScheme.background),
         ) {
             DispatchMap(
                 center = state.depotCenter,

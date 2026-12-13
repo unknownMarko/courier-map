@@ -19,9 +19,10 @@ import org.maplibre.compose.overlay.LocalViewportInsets
 import org.maplibre.compose.overlay.MapOverlay
 import org.maplibre.compose.overlay.MapOverlayScope
 import org.maplibre.compose.overlay.attributions
+import sk.couriermap.ui.theme.CourierMapTheme
 
-/** Grey on the black basemap: readable, but no louder than the map's own labels. */
-private val ATTRIBUTION_COLOR = Color.White.copy(alpha = 0.55f)
+/** Grey on either basemap: readable, but no louder than the map's own labels. */
+private const val ATTRIBUTION_ALPHA = 0.55f
 
 /**
  * The maps' only overlay: the basemap's attribution as small text in the bottom-right corner. The
@@ -31,6 +32,7 @@ private val ATTRIBUTION_COLOR = Color.White.copy(alpha = 0.55f)
 @Composable
 fun MapOverlayScope.MapAttribution() {
     val style = LocalMapState.current?.style ?: return
+    val color = (if (CourierMapTheme.dark) Color.White else Color.Black).copy(alpha = ATTRIBUTION_ALPHA)
     AttributionLinks(
         attributions = style.attributions(),
         modifier = Modifier
@@ -39,7 +41,7 @@ fun MapOverlayScope.MapAttribution() {
             .padding(LocalViewportInsets.current)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .padding(MapOverlay.Spacing),
-        textStyle = MaterialTheme.typography.labelSmall.copy(color = ATTRIBUTION_COLOR),
-        linkStyles = TextLinkStyles(SpanStyle(color = ATTRIBUTION_COLOR)),
+        textStyle = MaterialTheme.typography.labelSmall.copy(color = color),
+        linkStyles = TextLinkStyles(SpanStyle(color = color)),
     )
 }

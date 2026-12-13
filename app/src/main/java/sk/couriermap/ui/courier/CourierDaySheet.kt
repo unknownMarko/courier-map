@@ -230,7 +230,8 @@ private fun StopBadge(stop: Stop) {
                 it.toString(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                // The result colours are light on the dark sheet, so the number takes the sheet's own black.
+                // The result colours are light on a dark sheet and deep on a light one, so the number takes
+                // the sheet's own colour.
                 color = MaterialTheme.colorScheme.surface,
                 maxLines = 1,
             )

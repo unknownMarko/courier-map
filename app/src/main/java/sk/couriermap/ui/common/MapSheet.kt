@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-// The dark sheets that pull up over a map from the bottom of the screen: the dispatch map's couriers
+// The sheets that pull up over a map from the bottom of the screen: the dispatch map's couriers
 // and a courier's stops.
 
 private val HANDLE_TOP = 10.dp
