@@ -1,5 +1,7 @@
 # Courier Map
 
+[![Build](https://github.com/unknownMarko/courier-map/actions/workflows/build.yml/badge.svg)](https://github.com/unknownMarko/courier-map/actions/workflows/build.yml)
+
 Android app for courier dispatchers. It shows the couriers' day on a map, with data from a courier dispatch API.
 
 - Sign-in; the API and map servers can be changed on the login screen.
@@ -16,7 +18,8 @@ kotlinx.serialization, DataStore Preferences, MapLibre Compose with a Protomaps 
 
 ## Build
 
-Requires JDK 17+ and Android SDK 37. The app runs on Android 8.0+.
+Requires JDK 17+ and Android SDK 37 (Android Studio sets the SDK path; otherwise set `ANDROID_HOME`). The app runs on
+Android 8.0+.
 
 ```bash
 ./gradlew assembleDebug
@@ -24,3 +27,5 @@ Requires JDK 17+ and Android SDK 37. The app runs on Android 8.0+.
 
 The app starts with a demo API and map server (`https://ak7mt.markoshub.com`) and its login filled in.
 `API_URL` and `MAP_URL` in `local.properties` change the defaults.
+
+GitHub Actions builds the debug APK on every push; it can be downloaded from the run's artifacts.
