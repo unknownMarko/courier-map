@@ -16,7 +16,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import retrofit2.Response
-import sk.couriermap.data.remote.Api
+import sk.couriermap.data.remote.ApiProvider
 import sk.couriermap.data.remote.ApiCookieJar
 import sk.couriermap.data.remote.LoginRequest
 import sk.couriermap.data.session.SessionStore
@@ -42,7 +42,7 @@ sealed interface LoginResult {
 }
 
 class AuthRepository(
-    private val api: Api?,
+    private val apis: ApiProvider,
     private val store: SessionStore,
     private val cookieJar: ApiCookieJar,
     private val scope: CoroutineScope,
@@ -57,7 +57,7 @@ class AuthRepository(
     private var loggingOut: Job? = null
 
     suspend fun login(email: String, password: String): LoginResult = withContext(Dispatchers.IO) {
-        val api = api ?: return@withContext LoginResult.Failure(LoginError.NotConfigured)
+        val api = apis.current() ?: return@withContext LoginResult.Failure(LoginError.NotConfigured)
         loggingOut?.join()
         cookieJar.clear()
 
@@ -119,8 +119,8 @@ class AuthRepository(
     }
 
     private fun signOutRemotely() {
-        val api = api ?: return
         loggingOut = scope.launch(Dispatchers.IO) {
+            val api = apis.current() ?: return@launch
             call { api.logout() }
             cookieJar.clear()
         }

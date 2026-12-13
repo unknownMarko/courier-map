@@ -9,8 +9,13 @@
     <string name="login_submit">Sign in</string>
     <string name="login_submitting">Signing in…</string>
     <string name="login_server">Server: %1$s</string>
+    <string name="login_change_server">Change server</string>
+    <string name="server_dialog_title">Server</string>
+    <string name="server_dialog_address">Server address</string>
+    <string name="server_dialog_placeholder" translatable="false">https://example.com</string>
+    <string name="server_dialog_invalid">Enter a web address, for example example.com or https://example.com.</string>
 
-    <string name="error_not_configured">The API server address is not set. Add API_URL to local.properties and rebuild the app.</string>
+    <string name="error_not_configured">No API server is set. Enter its address with the server button at the top right.</string>
     <string name="error_login_unavailable">The login server is unavailable.</string>
     <string name="error_bad_credentials">Incorrect email or password.</string>
     <string name="error_login_failed">Sign in failed (HTTP %1$d).</string>
@@ -23,6 +28,7 @@
     <string name="action_retry">Retry</string>
     <string name="action_confirm">OK</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
 
     <string name="error_unavailable">The API server is unavailable. Check the connection and try again.</string>
     <string name="error_unauthorized">The session has expired. Sign in again.</string>

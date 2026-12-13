@@ -12,7 +12,7 @@ import retrofit2.Response
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-class ApiSource(private val api: Api?, private val json: Json) {
+class ApiSource(private val apis: ApiProvider, private val json: Json) {
 
     suspend fun <T> list(
         path: String,
@@ -21,7 +21,7 @@ class ApiSource(private val api: Api?, private val json: Json) {
     ): List<T> = rowsOf(fetch(path, request), serializer)
 
     private suspend fun fetch(path: String, request: suspend Api.() -> Response<JsonElement>): JsonElement {
-        val api = api ?: throw ApiException.NotConfigured()
+        val api = apis.current() ?: throw ApiException.NotConfigured()
         val response = try {
             api.request()
         } catch (e: CancellationException) {

@@ -44,7 +44,7 @@ fun AppNavHost(signedIn: Boolean) {
 
     NavHost(navController = navController, startDestination = if (signedIn) DispatchRoute else LoginRoute) {
         composable<LoginRoute> {
-            LoginScreen(appViewModel { LoginViewModel(auth, serverUrl) })
+            LoginScreen(appViewModel { LoginViewModel(auth, settings) })
         }
         composable<DispatchRoute> {
             DispatchScreen(

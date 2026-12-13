@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import sk.couriermap.data.auth.AuthRepository
 import sk.couriermap.data.dispatch.DispatchRepository
-import sk.couriermap.data.remote.Api
+import sk.couriermap.data.remote.ApiProvider
 import sk.couriermap.data.remote.ApiCookieJar
 import sk.couriermap.data.remote.ApiHttp
 import sk.couriermap.data.remote.ApiSource
@@ -26,7 +26,7 @@ class AppContainer(context: Context) {
         isLenient = true
     }
 
-    val serverUrl: String = BuildConfig.API_URL
+    val settings = SettingsStore(context, defaultServerUrl = BuildConfig.API_URL)
 
     private val sessionStore = SessionStore(context, json)
     private val cookieJar = ApiCookieJar(sessionStore, scope)
@@ -38,13 +38,11 @@ class AppContainer(context: Context) {
         debug = BuildConfig.DEBUG,
     )
 
-    private val api: Api? = serverUrl.takeIf { it.isNotBlank() }?.let { ApiHttp.api(it, http, json) }
+    private val apis: ApiProvider = ApiProvider(settings.serverUrl, http, json)
 
-    val auth = AuthRepository(api, sessionStore, cookieJar, scope)
+    val auth = AuthRepository(apis, sessionStore, cookieJar, scope)
 
-    val settings = SettingsStore(context)
-
-    val dispatch = DispatchRepository(ApiSource(api, json))
+    val dispatch = DispatchRepository(ApiSource(apis, json))
 
     init {
         scope.launch {

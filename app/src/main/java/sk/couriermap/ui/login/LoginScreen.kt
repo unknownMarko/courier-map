@@ -25,11 +25,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -38,20 +41,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,12 +80,14 @@ private val SHEET_SHAPE = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val server by viewModel.server.collectAsStateWithLifecycle()
     LoginContent(
         state = state,
         email = viewModel.email,
         password = viewModel.password,
         canSubmit = viewModel.canSubmit(),
-        server = viewModel.server,
+        server = server,
+        onChangeServer = viewModel::changeServer,
         onSubmit = viewModel::submit,
     )
 }
@@ -87,10 +98,12 @@ private fun LoginContent(
     email: TextFieldState,
     password: TextFieldState,
     canSubmit: Boolean,
-    server: String,
+    server: String?,
+    onChangeServer: (String) -> Boolean,
     onSubmit: () -> Unit,
 ) {
     var showPassword by rememberSaveable { mutableStateOf(false) }
+    var editingServer by rememberSaveable { mutableStateOf(false) }
 
     // The form sits on a sheet with rounded bottom corners over a dark footer, which rises at the screen's
     // edges. The footer stays at the bottom of the screen, so the keyboard covers it while typing.
@@ -100,119 +113,199 @@ private fun LoginContent(
             .background(MaterialTheme.colorScheme.inverseSurface),
     ) {
         Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
+            Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .clip(SHEET_SHAPE)
                 .background(MaterialTheme.colorScheme.background)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                .imePadding()
-                .verticalScroll(rememberScrollState()),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .widthIn(max = 400.dp)
-                    .padding(horizontal = 28.dp, vertical = 24.dp),
+                    .fillMaxSize()
+                    .imePadding()
+                    .verticalScroll(rememberScrollState()),
             ) {
-                BrandMark(size = 56.dp)
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(40.dp))
-
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        state = email,
-                        label = { Text(stringResource(R.string.login_email)) },
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        enabled = !state.submitting,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Email,
-                            imeAction = ImeAction.Next,
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentType = ContentType.Username + ContentType.EmailAddress },
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .widthIn(max = 400.dp)
+                        .padding(horizontal = 28.dp, vertical = 24.dp),
+                ) {
+                    BrandMark(size = 56.dp)
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
                     )
+                    Spacer(Modifier.height(40.dp))
 
-                    OutlinedSecureTextField(
-                        state = password,
-                        label = { Text(stringResource(R.string.login_password)) },
-                        enabled = !state.submitting,
-                        textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done,
-                        ),
-                        onKeyboardAction = { onSubmit() },
-                        trailingIcon = {
-                            IconButton(onClick = { showPassword = !showPassword }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedTextField(
+                            state = email,
+                            label = { Text(stringResource(R.string.login_email)) },
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            enabled = !state.submitting,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Email,
+                                imeAction = ImeAction.Next,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentType = ContentType.Username + ContentType.EmailAddress },
+                        )
+
+                        OutlinedSecureTextField(
+                            state = password,
+                            label = { Text(stringResource(R.string.login_password)) },
+                            enabled = !state.submitting,
+                            textObfuscationMode = if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done,
+                            ),
+                            onKeyboardAction = { onSubmit() },
+                            trailingIcon = {
+                                IconButton(onClick = { showPassword = !showPassword }) {
+                                    Icon(
+                                        if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                        contentDescription = stringResource(
+                                            if (showPassword) R.string.login_hide_password else R.string.login_show_password,
+                                        ),
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { contentType = ContentType.Password },
+                        )
+
+                        state.error?.let { error ->
+                            Row(verticalAlignment = Alignment.Top) {
                                 Icon(
-                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = stringResource(
-                                        if (showPassword) R.string.login_hide_password else R.string.login_show_password,
-                                    ),
+                                    Icons.Outlined.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    loginErrorText(error),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.padding(start = 8.dp),
                                 )
                             }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentType = ContentType.Password },
-                    )
-
-                    state.error?.let { error ->
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(
-                                Icons.Outlined.ErrorOutline,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                loginErrorText(error),
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 8.dp),
-                            )
                         }
-                    }
 
-                    Button(
-                        onClick = onSubmit,
-                        enabled = canSubmit,
-                        shape = Corner.control,
-                        modifier = Modifier
-                            .padding(top = 8.dp)
-                            .fillMaxWidth()
-                            .height(52.dp),
-                    ) {
-                        if (state.submitting) {
-                            CircularProgressIndicator(
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.size(12.dp))
-                            Text(stringResource(R.string.login_submitting))
-                        } else {
-                            Text(stringResource(R.string.login_submit), fontWeight = FontWeight.SemiBold)
+                        Button(
+                            onClick = onSubmit,
+                            enabled = canSubmit,
+                            shape = Corner.control,
+                            modifier = Modifier
+                                .padding(top = 8.dp)
+                                .fillMaxWidth()
+                                .height(52.dp),
+                        ) {
+                            if (state.submitting) {
+                                CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.size(12.dp))
+                                Text(stringResource(R.string.login_submitting))
+                            } else {
+                                Text(stringResource(R.string.login_submit), fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
             }
+
+            IconButton(
+                onClick = { editingServer = true },
+                enabled = !state.submitting,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp),
+            ) {
+                Icon(Icons.Outlined.Dns, contentDescription = stringResource(R.string.login_change_server))
+            }
         }
 
         ServerFooter(
-            text = if (server.isBlank()) stringResource(R.string.error_not_configured)
-            else stringResource(R.string.login_server, server.substringAfter("://")),
-            error = server.isBlank(),
+            text = when {
+                server == null -> ""
+                server.isBlank() -> stringResource(R.string.error_not_configured)
+                else -> stringResource(R.string.login_server, server.substringAfter("://"))
+            },
+            error = server?.isBlank() == true,
         )
     }
+
+    if (editingServer) {
+        ServerDialog(
+            server = server.orEmpty(),
+            onSave = { input -> onChangeServer(input).also { saved -> if (saved) editingServer = false } },
+            onDismiss = { editingServer = false },
+        )
+    }
+}
+
+/** Edits the server to sign in to. [onSave] answers false when the address is not valid, and the dialog stays. */
+@Composable
+private fun ServerDialog(server: String, onSave: (String) -> Boolean, onDismiss: () -> Unit) {
+    val address = rememberTextFieldState(server)
+    // The address last refused, so the error goes away as soon as it is edited.
+    var refused by rememberSaveable { mutableStateOf<String?>(null) }
+    val invalid = refused != null && refused == address.text.toString()
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+
+    fun save() {
+        val input = address.text.toString()
+        if (input.isNotBlank() && !onSave(input)) refused = input
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.server_dialog_title)) },
+        text = {
+            OutlinedTextField(
+                state = address,
+                label = { Text(stringResource(R.string.server_dialog_address)) },
+                placeholder = { Text(stringResource(R.string.server_dialog_placeholder)) },
+                isError = invalid,
+                supportingText = if (invalid) {
+                    { Text(stringResource(R.string.server_dialog_invalid)) }
+                } else {
+                    null
+                },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Uri,
+                    imeAction = ImeAction.Done,
+                ),
+                onKeyboardAction = { save() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focus),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = ::save, enabled = address.text.isNotBlank(), shape = Corner.control) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, shape = Corner.control) { Text(stringResource(R.string.action_cancel)) }
+        },
+        shape = Corner.surface,
+    )
 }
 
 /** The server the app signs in to, light on the dark footer; red when no server is configured. */
@@ -254,6 +347,7 @@ private fun LoginPreview() {
             password = TextFieldState(),
             canSubmit = true,
             server = "https://api.example.com",
+            onChangeServer = { true },
             onSubmit = {},
         )
     }

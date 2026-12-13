@@ -5,27 +5,37 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import sk.couriermap.data.auth.AuthRepository
 import sk.couriermap.data.auth.LoginError
 import sk.couriermap.data.auth.LoginResult
+import sk.couriermap.data.remote.normalizeServerUrl
+import sk.couriermap.data.settings.SettingsStore
 
 data class LoginUiState(
     val submitting: Boolean = false,
     val error: LoginError? = null,
 )
 
-class LoginViewModel(private val auth: AuthRepository, val server: String) : ViewModel() {
+class LoginViewModel(private val auth: AuthRepository, private val settings: SettingsStore) : ViewModel() {
     val email = TextFieldState()
     val password = TextFieldState()
 
     private val _state = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
+
+    /** The server to sign in to; null until the settings load, blank when none is set. */
+    val server: StateFlow<String?> = settings.serverUrl.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private var savingServer: Job? = null
 
     init {
         viewModelScope.launch {
@@ -38,12 +48,22 @@ class LoginViewModel(private val auth: AuthRepository, val server: String) : Vie
     fun canSubmit(): Boolean =
         !_state.value.submitting && email.text.isNotBlank() && password.text.isNotEmpty()
 
+    /** Saves [input] as the server to sign in to; false, and nothing saved, when it is not a web address. */
+    fun changeServer(input: String): Boolean {
+        val url = normalizeServerUrl(input) ?: return false
+        _state.update { it.copy(error = null) }
+        savingServer = viewModelScope.launch { settings.saveServerUrl(url) }
+        return true
+    }
+
     fun submit() {
         if (!canSubmit()) return
         val login = email.text.toString()
         val secret = password.text.toString()
         _state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {
+            // Sign in to the server just entered, not the one before it.
+            savingServer?.join()
             when (val result = auth.login(login, secret)) {
                 is LoginResult.Success -> {
                     password.clearText()

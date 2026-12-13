@@ -8,8 +8,12 @@
     <string name="login_submit">Prihlásiť sa</string>
     <string name="login_submitting">Prihlasujem…</string>
     <string name="login_server">Server: %1$s</string>
+    <string name="login_change_server">Zmeniť server</string>
+    <string name="server_dialog_title">Server</string>
+    <string name="server_dialog_address">Adresa servera</string>
+    <string name="server_dialog_invalid">Zadaj webovú adresu, napríklad example.com alebo https://example.com.</string>
 
-    <string name="error_not_configured">Adresa servera API nie je nastavená. Doplň API_URL do local.properties a zostav aplikáciu znova.</string>
+    <string name="error_not_configured">Nie je nastavený server API. Zadaj jeho adresu cez tlačidlo servera vpravo hore.</string>
     <string name="error_login_unavailable">Server na prihlásenie je nedostupný.</string>
     <string name="error_bad_credentials">Nesprávny e-mail alebo heslo.</string>
     <string name="error_login_failed">Prihlásenie zlyhalo (HTTP %1$d).</string>
@@ -22,6 +26,7 @@
     <string name="action_retry">Skúsiť znova</string>
     <string name="action_confirm">OK</string>
     <string name="action_cancel">Zrušiť</string>
+    <string name="action_save">Uložiť</string>
 
     <string name="error_unavailable">Server API je nedostupný. Skontroluj pripojenie a skús to znova.</string>
     <string name="error_unauthorized">Prihlásenie vypršalo. Prihlás sa znova.</string>
