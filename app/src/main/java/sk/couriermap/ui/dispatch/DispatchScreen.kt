@@ -1,9 +1,12 @@
 package sk.couriermap.ui.dispatch
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 import sk.couriermap.ui.common.ErrorBanner
 import sk.couriermap.ui.common.SHEET_MAX_FRACTION
@@ -36,9 +40,8 @@ import sk.couriermap.ui.common.SheetPeek
 import sk.couriermap.ui.common.rememberSheetReveal
 import sk.couriermap.ui.theme.DarkColors
 import sk.couriermap.ui.theme.CourierMapTheme
-import java.time.LocalDate
 
-/** Room under the status bar that the map's framing leaves for the depot pill floating there. */
+/** Room under the status bar that the map's framing leaves for the menu buttons floating there. */
 private val TOP_CLEARANCE = 64.dp
 
 /**
@@ -52,6 +55,7 @@ fun DispatchScreen(
     onOpenCourier: (courierId: Long, day: LocalDate, depotId: Long?) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val theme by viewModel.theme.collectAsStateWithLifecycle()
     val scaffoldState = rememberBottomSheetScaffoldState()
     val sheet = scaffoldState.bottomSheetState
     val expanded = sheet.targetValue == SheetValue.Expanded
@@ -97,8 +101,13 @@ fun DispatchScreen(
         },
     ) {
         // The map fills the screen, under the status bar and the sheet; the framing keeps clear of the
-        // status bar, the depot pill and the collapsed sheet.
-        Box(Modifier.fillMaxSize()) {
+        // status bar, the menu buttons and the collapsed sheet. Black behind it, so the screen does not
+        // flash white before the map's first frame.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(DarkColors.background),
+        ) {
             DispatchMap(
                 center = state.depotCenter,
                 ready = state.depotKnown,
@@ -117,18 +126,26 @@ fun DispatchScreen(
                 Box(Modifier.fillMaxWidth().height(4.dp)) {
                     if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                DepotMenu(
-                    depots = state.depots,
-                    depotId = state.depotId,
-                    depotName = state.depotName,
-                    locked = state.depotLocked,
-                    session = state.session,
-                    onSelect = viewModel::selectDepot,
-                    onLogout = viewModel::logout,
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .align(Alignment.End)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                )
+                ) {
+                    DepotMenu(
+                        depots = state.depots,
+                        depotId = state.depotId,
+                        depotName = state.depotName,
+                        locked = state.depotLocked,
+                        onSelect = viewModel::selectDepot,
+                    )
+                    AccountMenu(
+                        session = state.session,
+                        theme = theme,
+                        onSelectTheme = viewModel::selectTheme,
+                        onLogout = viewModel::logout,
+                    )
+                }
                 state.error?.let {
                     ErrorBanner(it, onRetry = viewModel::refresh, modifier = Modifier.padding(horizontal = 12.dp))
                 }

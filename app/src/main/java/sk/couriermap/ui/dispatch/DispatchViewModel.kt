@@ -7,8 +7,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -23,6 +25,7 @@ import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.LastPosition
 import sk.couriermap.model.Session
 import sk.couriermap.model.SessionState
+import sk.couriermap.model.ThemeMode
 import sk.couriermap.util.ApiTime
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
@@ -79,6 +82,8 @@ class DispatchViewModel(
     )
     val state: StateFlow<DispatchUiState> = _state.asStateFlow()
 
+    val theme: StateFlow<ThemeMode> = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
+
     private var loadJob: Job? = null
 
     init {
@@ -119,6 +124,10 @@ class DispatchViewModel(
     fun refresh() {
         if (lockedDepot == null && _state.value.depots.isEmpty()) viewModelScope.launch { loadDepots() }
         load(force = true, refreshing = true)
+    }
+
+    fun selectTheme(mode: ThemeMode) {
+        viewModelScope.launch { settings.saveTheme(mode) }
     }
 
     fun logout() {

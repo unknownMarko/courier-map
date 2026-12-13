@@ -40,6 +40,11 @@
     <string name="depot_label">Depo</string>
     <string name="depot_all">Všetky depá</string>
     <string name="depot_choose">Vybrať depo</string>
+    <string name="account">Účet</string>
+    <string name="theme_label">Téma</string>
+    <string name="theme_system">Systém</string>
+    <string name="theme_light">Svetlá</string>
+    <string name="theme_dark">Tmavá</string>
 
     <string name="day_today">Dnes, %1$s</string>
     <string name="day_previous">Predchádzajúci deň</string>
