@@ -21,14 +21,8 @@ import org.maplibre.compose.overlay.MapOverlayScope
 import org.maplibre.compose.overlay.attributions
 import sk.couriermap.ui.theme.CourierMapTheme
 
-/** Grey on either basemap: readable, but no louder than the map's own labels. */
 private const val ATTRIBUTION_ALPHA = 0.55f
 
-/**
- * The maps' only overlay: the basemap's attribution as small text in the bottom-right corner. The
- * OpenStreetMap licence wants it visible, but the library's default pill and the MapLibre logo beside
- * it take up more of a phone screen than they need.
- */
 @Composable
 fun MapOverlayScope.MapAttribution() {
     val style = LocalMapState.current?.style ?: return
@@ -37,7 +31,6 @@ fun MapOverlayScope.MapAttribution() {
         attributions = style.attributions(),
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            // Clear of what the screen lays over the map, such as the courier sheet.
             .padding(LocalViewportInsets.current)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .padding(MapOverlay.Spacing),

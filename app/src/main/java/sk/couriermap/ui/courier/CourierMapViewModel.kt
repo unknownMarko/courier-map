@@ -100,7 +100,6 @@ class CourierMapViewModel(
                 }
                 _state.update { it.copy(courier = courier) }
 
-                // A failed GPS track must not hide the stops, so each part keeps its last good value.
                 val (stops, track) = coroutineScope {
                     val stops = async { attempt { dispatch.stops(courier.id, day, courier.runs, force) } }
                     val track = async { attempt { dispatch.track(courier.id, day, force) } }

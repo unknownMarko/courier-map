@@ -6,9 +6,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// A black-and-white scheme: black on white in light mode, white on near-black in dark mode, with
-// neutral greys between. Colour is left to what carries meaning: errors, stop results and couriers.
-
 internal val LightColors = lightColorScheme(
     primary = Color(0xFF0A0A0A),
     onPrimary = Color.White,

@@ -33,13 +33,6 @@ import sk.couriermap.ui.common.formatDay
 import sk.couriermap.ui.common.formatKm
 import java.time.LocalDate
 
-/**
- * The day's couriers under the map. Collapsed, it shows how many there are; expanded, the day can be
- * switched and a courier opened.
- *
- * [reveal] says how far the sheet has been pulled up, from 0 when collapsed to 1. Below the header the
- * content fades in with it, so the collapsed sheet shows no half-cut row behind the navigation bar.
- */
 @Composable
 fun CourierSheet(
     state: DispatchUiState,

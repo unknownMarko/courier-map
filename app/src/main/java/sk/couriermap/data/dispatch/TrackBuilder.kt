@@ -45,7 +45,6 @@ object TrackBuilder {
         )
     }
 
-    /** The newest usable fix among [rows], or null when none has both coordinates and a time. */
     fun latest(rows: List<TrackingDto>): LastPosition? =
         rows.mapNotNull(::fixOf).maxByOrNull { it.t }?.let { LastPosition(it.at, it.t) }
 

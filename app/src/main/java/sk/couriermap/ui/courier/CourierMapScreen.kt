@@ -51,15 +51,9 @@ import sk.couriermap.ui.common.rememberSheetReveal
 import sk.couriermap.ui.theme.CourierMapTheme
 import sk.couriermap.ui.theme.courierColor
 
-/** The fit button's size and its gap above the collapsed sheet. */
 private val FIT_BUTTON = 40.dp
 private val FIT_BUTTON_GAP = 12.dp
 
-/**
- * One courier's day: the map across the whole screen, under the status bar, and a sheet at the
- * bottom with the courier's name and the day that pulls up into the list of stops, as the dispatch map's
- * couriers do. Back leaves by the system gesture, after first lowering an expanded sheet.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CourierMapScreen(viewModel: CourierMapViewModel) {
@@ -71,7 +65,6 @@ fun CourierMapScreen(viewModel: CourierMapViewModel) {
     val expanded = sheet.targetValue == SheetValue.Expanded
     val scope = rememberCoroutineScope()
 
-    // Fit the camera once when the first stops or track arrive; the button asks for it again.
     var fitSignal by rememberSaveable { mutableIntStateOf(0) }
     val hasGeometry = state.track != null || state.stops.any { it.gps != null }
     LaunchedEffect(hasGeometry) {
@@ -111,8 +104,6 @@ fun CourierMapScreen(viewModel: CourierMapViewModel) {
             )
         },
     ) {
-        // The map fills the screen, under the status bar and the sheet. The framing, and the attribution in
-        // its corner, keep clear of both and of the fit button above the sheet.
         val fitButtonRoom = if (hasGeometry) FIT_BUTTON + FIT_BUTTON_GAP else 0.dp
         Box(
             Modifier

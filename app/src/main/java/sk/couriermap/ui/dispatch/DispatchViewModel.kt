@@ -35,11 +35,9 @@ data class DispatchUiState(
     val depots: List<Depot> = emptyList(),
     val depotId: Long? = null,
     val depotLocked: Boolean = false,
-    /** Where an account limited to its own depot works; such accounts do not load the depot list. */
     val lockedCenter: GeoPoint? = null,
     val day: LocalDate = ApiTime.lastWorkday(),
     val couriers: List<Courier> = emptyList(),
-    /** Where each courier last reported from on [day], by courier id, as far as it has loaded. */
     val positions: Map<Long, LastPosition> = emptyMap(),
     val loading: Boolean = false,
     val refreshing: Boolean = false,
@@ -49,11 +47,9 @@ data class DispatchUiState(
     val depotName: String?
         get() = depots.firstOrNull { it.id == depotId }?.name ?: session?.depot?.takeIf { depotLocked }
 
-    /** Where the map centres: the chosen depot, or null for all depots. */
     val depotCenter: GeoPoint?
         get() = lockedCenter ?: depots.firstOrNull { it.id == depotId }?.center
 
-    /** Whether [depotCenter] is final: other accounts learn where their depot is from the depot list. */
     val depotKnown: Boolean
         get() = depotLocked || depots.isNotEmpty()
 
@@ -160,7 +156,6 @@ class DispatchViewModel(
                 _state.update {
                     it.copy(couriers = couriers, loading = false, refreshing = false, loaded = true, error = null)
                 }
-                // All depots together would mean a request for every courier in the country.
                 if (depotId != null) loadPositions(couriers, day, force)
             } catch (e: CancellationException) {
                 throw e
@@ -170,11 +165,6 @@ class DispatchViewModel(
         }
     }
 
-    /**
-     * Fills in where each courier last reported from, a few couriers at a time so the map fills in as
-     * answers arrive. A courier already placed today asks only for what came in since; on a past day
-     * the positions are final. A courier whose request fails keeps the position it had.
-     */
     private suspend fun loadPositions(couriers: List<Courier>, day: LocalDate, force: Boolean) = coroutineScope {
         val known = _state.value.positions
         val today = day == ApiTime.today()

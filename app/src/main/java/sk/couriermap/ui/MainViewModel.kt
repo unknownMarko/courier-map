@@ -13,6 +13,5 @@ import sk.couriermap.model.ThemeMode
 class MainViewModel(auth: AuthRepository, settings: SettingsStore) : ViewModel() {
     val session: StateFlow<SessionState> = auth.state
 
-    /** Null until the settings load, so the first frame already has the chosen colours. */
     val theme: StateFlow<ThemeMode?> = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

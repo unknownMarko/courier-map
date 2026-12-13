@@ -23,7 +23,6 @@ data object LoginRoute
 @Serializable
 data object DispatchRoute
 
-/** One courier's day on the map. [day] is an ISO date; [depotId] is the depot the list was filtered to. */
 @Serializable
 data class CourierRoute(val courierId: Long, val day: String, val depotId: Long? = null)
 
@@ -31,8 +30,6 @@ data class CourierRoute(val courierId: Long, val day: String, val depotId: Long?
 fun AppNavHost(signedIn: Boolean) {
     val navController = rememberNavController()
 
-    // Only a change of session moves between login and the app, so screens above the dispatch list
-    // (a courier's map) survive recreation.
     LaunchedEffect(signedIn) {
         val onLogin = navController.currentBackStackEntry?.destination?.hasRoute<LoginRoute>() == true
         if (signedIn == onLogin) {
@@ -44,8 +41,6 @@ fun AppNavHost(signedIn: Boolean) {
         }
     }
 
-    // Every screen, the maps under the status bar included, takes the app's theme rather than the
-    // system's, so the status bar icons follow it too.
     StatusBarIcons(light = CourierMapTheme.dark)
 
     NavHost(navController = navController, startDestination = if (signedIn) DispatchRoute else LoginRoute) {

@@ -14,10 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Rounded in proportion to the size, so the mark keeps its look at any size. */
 private val MARK_SHAPE = RoundedCornerShape(percent = 22)
 
-/** The app's mark: a map pin, white on black (inverted in dark mode). */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Box(

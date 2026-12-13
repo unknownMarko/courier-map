@@ -28,8 +28,6 @@ fun CourierMapTheme(
         LocalDarkTheme provides darkTheme,
     ) {
         MaterialTheme(colorScheme = colors, shapes = AppShapes) {
-            // Text and icons outside a Surface take the theme's colour too, not the black Compose
-            // falls back to, which would vanish on the dark background.
             CompositionLocalProvider(LocalContentColor provides colors.onBackground, content = content)
         }
     }

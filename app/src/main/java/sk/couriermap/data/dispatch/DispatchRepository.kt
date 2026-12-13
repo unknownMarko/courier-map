@@ -84,7 +84,6 @@ class DispatchRepository(private val source: ApiSource) {
             withContext(Dispatchers.Default) { TrackBuilder.build(courierId, rows) }
         }
 
-    /** The courier's last position on [day], from the day's whole track. */
     suspend fun lastPosition(courierId: Long, day: LocalDate, force: Boolean = false): LastPosition? =
         track(courierId, day, force)?.let { track ->
             val point = track.last ?: return@let null
@@ -92,10 +91,6 @@ class DispatchRepository(private val source: ApiSource) {
             LastPosition(point, at)
         }
 
-    /**
-     * The courier's newest position on [day] from [after] on, or null when nothing came in. It fetches
-     * only those rows, so a live refresh does not download the whole day again.
-     */
     suspend fun positionSince(courierId: Long, day: LocalDate, after: Long): LastPosition? {
         val rows = source.list("/api/drivers-trackings", TrackingDto.serializer()) {
             trackings(courierId, ApiTime.trackingWire(after), ApiTime.trackingWire(ApiTime.endMillis(day)))
@@ -196,7 +191,6 @@ class DispatchRepository(private val source: ApiSource) {
         depot.code?.trim()?.uppercase() !in setOf("-", "CZ") &&
             !Regex("centrala|ceska republika").containsMatchIn(plain(depot.name))
 
-    /** Where a depot is, found by its code or name; null for a depot the table does not list. */
     fun depotCenter(name: String, code: String? = null): GeoPoint? =
         DEPOT_LOCATIONS.firstOrNull { (knownCode, knownName, _) ->
             knownCode == code || plain(name).contains(plain(knownName))

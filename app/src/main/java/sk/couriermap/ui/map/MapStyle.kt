@@ -14,22 +14,15 @@ import sk.couriermap.ui.theme.CourierMapTheme
 import java.util.concurrent.ConcurrentHashMap
 
 object MapStyle {
-    /** Slovakia as a whole, where the map opens before it knows what to show. */
     val Home = CameraPosition(center = Position(longitude = 19.6, latitude = 48.7), zoom = 7.0)
 
-    /** Slovakia's extent, for fitting the whole country into the view. */
     val Slovakia = BoundingBox(west = 16.83, south = 47.73, east = 22.57, north = 49.61)
 
-    /** The font the map server serves for labels, the one the basemap's own labels use. */
     val LabelFont = listOf("Noto Sans Medium")
 
     private val LABEL_LANGUAGES = setOf("sk", "cs", "en")
     private val cache = ConcurrentHashMap<String, BaseStyle>()
 
-    /**
-     * The bundled Protomaps style, light or black for [dark], with labels in [language] and pointed at
-     * the map server from MAP_URL. Without a map server the map shows only the app's own layers.
-     */
     fun load(context: Context, dark: Boolean, language: String): BaseStyle {
         val server = BuildConfig.MAP_URL
         if (server.isBlank()) return BaseStyle.Empty

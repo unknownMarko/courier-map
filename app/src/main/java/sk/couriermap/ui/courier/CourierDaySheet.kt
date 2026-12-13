@@ -45,13 +45,6 @@ import sk.couriermap.ui.common.formatDay
 import sk.couriermap.ui.common.formatKm
 import sk.couriermap.ui.common.formatTime
 
-/**
- * The courier's day under the map. Collapsed, it names the courier and the day; expanded, it sums up how
- * the stops went and lists them in visit order, each opening its details.
- *
- * [reveal] says how far the sheet has been pulled up, from 0 when collapsed to 1. Below the header the
- * content fades in with it, so the collapsed sheet shows no half-cut row behind the navigation bar.
- */
 @Composable
 fun CourierDaySheet(
     state: CourierMapUiState,
@@ -165,7 +158,6 @@ private fun DaySummary(state: CourierMapUiState, modifier: Modifier = Modifier) 
     }
 }
 
-/** One stop: its number in the visit order, coloured by how it went; who and where; when it was visited. */
 @Composable
 private fun StopRow(stop: Stop, selected: Boolean, onClick: () -> Unit) {
     Row(
@@ -216,7 +208,6 @@ private fun StopRow(stop: Stop, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** The stop's number in the visit order on a disc of its result colour; a stop not visited has no number. */
 @Composable
 private fun StopBadge(stop: Stop) {
     Box(
@@ -230,8 +221,6 @@ private fun StopBadge(stop: Stop) {
                 it.toString(),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                // The result colours are light on a dark sheet and deep on a light one, so the number takes
-                // the sheet's own colour.
                 color = MaterialTheme.colorScheme.surface,
                 maxLines = 1,
             )

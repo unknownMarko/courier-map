@@ -40,13 +40,8 @@ import sk.couriermap.ui.common.SheetHandle
 import sk.couriermap.ui.common.SheetPeek
 import sk.couriermap.ui.common.rememberSheetReveal
 
-/** Room under the status bar that the map's framing leaves for the menu buttons floating there. */
 private val TOP_CLEARANCE = 64.dp
 
-/**
- * Where a signed-in dispatcher lands: the depot's map across the whole screen with the depot floating at
- * its top right, and the day's couriers in a sheet that pulls up from the bottom.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DispatchScreen(
@@ -96,9 +91,6 @@ fun DispatchScreen(
             )
         },
     ) {
-        // The map fills the screen, under the status bar and the sheet; the framing keeps clear of the
-        // status bar, the menu buttons and the collapsed sheet. The theme's background shows until the map
-        // draws its first frame.
         Box(
             Modifier
                 .fillMaxSize()

@@ -80,7 +80,6 @@ private fun CourierRow(courier: Courier, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        // Kilometres are filled in as runs close, so a day in progress has none yet.
         if (courier.km > 0) {
             Text(
                 formatKm(courier.km),

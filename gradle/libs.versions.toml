@@ -13,7 +13,6 @@ serialization = "1.13.0"
 retrofit = "3.0.0"
 okhttp = "5.5.1"
 maplibreCompose = "0.21.0"
-# Must match the maplibre-native-ffi version that maplibre-compose depends on.
 maplibreNative = "0.202611.0"
 
 [libraries]

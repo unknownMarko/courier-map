@@ -44,16 +44,10 @@ object ApiTime {
 
     fun wire(dateTime: LocalDateTime): String = dateTime.format(wireFormat)
 
-    /**
-     * [millis] as the tracking filters (created_at_from, created_at_to) read it: in UTC, unlike the
-     * wall-clock times the rest of the API speaks.
-     */
     fun trackingWire(millis: Long): String = wire(LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneOffset.UTC))
 
-    /** The first moment of [day] in Bratislava. */
     fun startMillis(day: LocalDate): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
 
-    /** The last whole second of [day] in Bratislava. */
     fun endMillis(day: LocalDate): Long = startMillis(day.plusDays(1)) - 1_000
 
     fun workdaysBetween(from: LocalDate, to: LocalDate): Int {

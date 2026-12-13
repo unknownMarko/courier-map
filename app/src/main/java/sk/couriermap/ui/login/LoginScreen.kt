@@ -74,7 +74,6 @@ import sk.couriermap.ui.theme.DarkColors
 import sk.couriermap.ui.theme.CourierMapTheme
 import sk.couriermap.ui.theme.LightColors
 
-/** The sheet under the form, rounded at the bottom where the dark footer rises along the screen's edges. */
 private val SHEET_SHAPE = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
 
 @Composable
@@ -105,8 +104,6 @@ private fun LoginContent(
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var editingServer by rememberSaveable { mutableStateOf(false) }
 
-    // The form sits on a sheet with rounded bottom corners over a dark footer, which rises at the screen's
-    // edges. The footer stays at the bottom of the screen, so the keyboard covers it while typing.
     Column(
         Modifier
             .fillMaxSize()
@@ -254,11 +251,9 @@ private fun LoginContent(
     }
 }
 
-/** Edits the server to sign in to. [onSave] answers false when the address is not valid, and the dialog stays. */
 @Composable
 private fun ServerDialog(server: String, onSave: (String) -> Boolean, onDismiss: () -> Unit) {
     val address = rememberTextFieldState(server)
-    // The address last refused, so the error goes away as soon as it is edited.
     var refused by rememberSaveable { mutableStateOf<String?>(null) }
     val invalid = refused != null && refused == address.text.toString()
     val focus = remember { FocusRequester() }
@@ -308,10 +303,8 @@ private fun ServerDialog(server: String, onSave: (String) -> Boolean, onDismiss:
     )
 }
 
-/** The server the app signs in to, light on the dark footer; red when no server is configured. */
 @Composable
 private fun ServerFooter(text: String, error: Boolean) {
-    // The footer takes the inverse colours, so its error red comes from the opposite scheme.
     val errorColor = if (CourierMapTheme.dark) LightColors.error else DarkColors.error
     Text(
         text,

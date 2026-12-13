@@ -12,10 +12,6 @@ import androidx.compose.ui.res.stringResource
 import sk.couriermap.R
 import sk.couriermap.model.Depot
 
-/**
- * The depot the dispatcher is looking at, chosen from a round button over the map. An account [locked]
- * to its own depot sees only that one.
- */
 @Composable
 fun DepotMenu(
     depots: List<Depot>,

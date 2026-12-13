@@ -33,7 +33,6 @@ class LoginViewModel(private val auth: AuthRepository, private val settings: Set
     private val _state = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = _state.asStateFlow()
 
-    /** The server to sign in to; null until the settings load, blank when none is set. */
     val server: StateFlow<String?> = settings.serverUrl.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private var savingServer: Job? = null
@@ -49,7 +48,6 @@ class LoginViewModel(private val auth: AuthRepository, private val settings: Set
     fun canSubmit(): Boolean =
         !_state.value.submitting && email.text.isNotBlank() && password.text.isNotEmpty()
 
-    /** Saves [input] as the server to sign in to; false, and nothing saved, when it is not a web address. */
     fun changeServer(input: String): Boolean {
         val url = normalizeServerUrl(input) ?: return false
         _state.update { it.copy(error = null) }
@@ -63,7 +61,6 @@ class LoginViewModel(private val auth: AuthRepository, private val settings: Set
         val secret = password.text.toString()
         _state.update { it.copy(submitting = true, error = null) }
         viewModelScope.launch {
-            // Sign in to the server just entered, not the one before it.
             savingServer?.join()
             when (val result = auth.login(login, secret)) {
                 is LoginResult.Success -> {

@@ -24,19 +24,12 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import sk.couriermap.ui.theme.Corner
 
-/** Low enough not to crowd the map, as tall as the courier map's fit button. */
 private val BUTTON_SIZE = 40.dp
 
-/** Wide enough for depot names and the account to read comfortably, yet well short of the screen. */
 private val MENU_WIDTH = 264.dp
 
-/** The space a dropdown menu leaves above its first row and below its last. */
 internal val MENU_EDGE = 8.dp
 
-/**
- * A round button floating over the map that opens a menu under it. [content] gets a way to close the
- * menu, for the rows that are done once chosen.
- */
 @Composable
 fun MapMenuButton(
     icon: ImageVector,
@@ -45,7 +38,6 @@ fun MapMenuButton(
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    // The touch target is taller than the button and centred on it, and the menu hangs from the target.
     val touchOverhang = (LocalMinimumInteractiveComponentSize.current - BUTTON_SIZE).coerceAtLeast(0.dp) / 2
 
     Box(modifier) {
@@ -64,7 +56,6 @@ fun MapMenuButton(
             expanded = open,
             onDismissRequest = { open = false },
             shape = Corner.surface,
-            // Opens a little below the button rather than flush against it.
             offset = DpOffset(x = 0.dp, y = MENU_EDGE - touchOverhang),
             modifier = Modifier.width(MENU_WIDTH),
         ) {
@@ -73,7 +64,6 @@ fun MapMenuButton(
     }
 }
 
-/** A small grey heading over a group of the menu's rows. */
 @Composable
 fun MenuCaption(text: String) {
     Text(

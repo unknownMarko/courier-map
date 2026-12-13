@@ -56,7 +56,6 @@ import sk.couriermap.ui.map.MapStyle
 import sk.couriermap.ui.map.rememberMapStyle
 import sk.couriermap.ui.theme.CourierMapTheme
 
-/** Stop colours, the same in light and dark mode. */
 private object MapColors {
     val done = Color(0xFF059669)
     val partial = Color(0xFFD97706)
@@ -69,15 +68,8 @@ private object MapColors {
 private val FONT = const(MapStyle.LabelFont)
 private val FIT_PADDING = DpPadding(left = 48.dp, top = 48.dp, right = 48.dp, bottom = 48.dp)
 
-/** Smallest area the camera fits to, in degrees, so one stop does not zoom in to street level. */
 private const val MIN_SPAN = 0.01
 
-/**
- * The courier's day on a map: the GPS track with dashed gaps where the signal broke off, the stops
- * coloured by result and numbered in visit order, and the last known position.
- *
- * The camera fits everything once the first data arrives, and again each time [fitSignal] grows.
- */
 @Composable
 @UiComposable
 fun CourierMap(
@@ -91,7 +83,6 @@ fun CourierMap(
     viewportInsets: PaddingValues = PaddingValues(0.dp),
 ) {
     val currentOnSelect by rememberUpdatedState(onSelect)
-    // The casing parts the track from the roads beneath it, in the basemap's own black or white.
     val halo = if (CourierMapTheme.dark) Color(0xFF0A0A0A) else Color.White
 
     val stopData = remember(stops) { GeoJsonData.Features(stopFeatures(stops)) }
@@ -166,7 +157,6 @@ fun CourierMap(
                 12 to numbered(7.0, 9.0),
                 16 to numbered(10.0, 12.0),
             ),
-            // A precise address is a filled dot; an approximate one is a ring, as on the web map.
             color = switch(condition(precise, resultColor), fallback = const(MapColors.stroke)),
             opacity = const(0.85f),
             strokeColor = switch(condition(precise, const(MapColors.stroke)), fallback = resultColor),
@@ -238,7 +228,6 @@ fun CourierMap(
     }
 }
 
-/** A stop's radius: numbered stops are a little larger so the number fits inside. */
 private fun numbered(plain: Double, withOrder: Double) =
     switch(condition(feature.has("order"), const(withOrder.dp)), fallback = const(plain.dp))
 
@@ -267,7 +256,6 @@ private fun trackFeatures(track: Track?): FeatureCollection<MultiLineString, Jso
         ),
     )
 
-/** Straight dashed lines across the breaks between track segments. */
 private fun gapFeatures(track: Track?): FeatureCollection<MultiLineString, JsonObject?> {
     val gaps = track?.segments.orEmpty().zipWithNext { a, b -> listOf(a.last().position(), b.first().position()) }
     return FeatureCollection(listOfNotNull(gaps.takeIf { it.isNotEmpty() }?.let { Feature(MultiLineString(it), null) }))

@@ -41,7 +41,6 @@ import sk.couriermap.ui.common.formatTime
 import sk.couriermap.ui.theme.Corner
 import sk.couriermap.ui.theme.CourierMapTheme
 
-/** What the dispatcher needs about one stop: who, where, when, and how each shipment ended. */
 @Composable
 fun StopDetails(stop: Stop, modifier: Modifier = Modifier) {
     Column(

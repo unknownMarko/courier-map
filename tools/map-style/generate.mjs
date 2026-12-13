@@ -1,9 +1,3 @@
-// Writes app/src/main/assets/map/style-{light,black}.json, the Protomaps basemap
-// in its light flavour for the app's light theme and its black one for the dark.
-//
-// The app fills in the placeholders when it loads a style:
-//   @MAP_URL@  the map server from MAP_URL (basemap, fonts, sprites)
-//   name:sk    label language, swapped for the app's language
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { layers, namedFlavor } from '@protomaps/basemaps';
 
@@ -11,7 +5,6 @@ const SOURCE = 'protomaps';
 const MAP_URL = '@MAP_URL@';
 const out = new URL('../../app/src/main/assets/map/', import.meta.url);
 
-// A stronger country border drawn over the basemap, as on the web map.
 const countryBorder = (dark) => ({
   id: 'country-border',
   type: 'line',

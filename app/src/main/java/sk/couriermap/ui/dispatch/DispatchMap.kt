@@ -48,31 +48,18 @@ import sk.couriermap.ui.map.rememberMapStyle
 import sk.couriermap.ui.theme.CourierMapTheme
 import sk.couriermap.ui.theme.courierColor
 
-/** How far around a depot the map frames, in degrees: roughly the area its couriers drive. */
 private const val DEPOT_SPAN_LNG = 1.1
 private const val DEPOT_SPAN_LAT = 0.7
 
-/** The framing key for all depots, which shows the whole country. */
 private const val ALL = "all"
 
-/** The couriers' names, under their dots. */
 private val FONT = const(MapStyle.LabelFont)
 
-/** The outline around a courier's dot, as on the courier's own map. */
 private val STROKE = Color.White
 
-/** A courier's name and the halo behind it, which takes the basemap's own black or white. */
 private val NAME_DARK = Color(0xFF0A0A0A)
 private val NAME_LIGHT = Color.White
 
-/**
- * The dispatch overview map, framed on the depot's area or, for all depots, on Slovakia, with each
- * courier that has a position as a dot in their colour, named underneath. Tapping a dot opens that
- * courier's day.
- *
- * The camera moves only when the depot changes and [ready] says where it is, so after recreation it
- * stays where the user left it.
- */
 @Composable
 @UiComposable
 fun DispatchMap(
@@ -136,7 +123,6 @@ fun DispatchMap(
     }
 }
 
-/** One point per placed courier, carrying what the layers draw: their id, name and map colour. */
 private fun courierFeatures(
     couriers: List<Courier>,
     positions: Map<Long, LastPosition>,

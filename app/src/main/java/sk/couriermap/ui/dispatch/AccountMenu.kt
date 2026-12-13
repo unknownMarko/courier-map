@@ -26,16 +26,10 @@ import sk.couriermap.model.Session
 import sk.couriermap.model.ThemeMode
 import sk.couriermap.ui.theme.Corner
 
-/** The room above and below the signed-in user's name and role. */
 private val USER_SPACE = 16.dp
 
-/** Lower than a menu row: logging out ends the session rather than being one of the menu's choices. */
 private val LOGOUT_HEIGHT = 40.dp
 
-/**
- * The signed-in dispatcher, from a round button over the map: who they are, the app's colours, and a
- * way to log out. Choosing colours leaves the menu open, so the change shows at once.
- */
 @Composable
 fun AccountMenu(
     session: Session?,
@@ -55,7 +49,6 @@ fun AccountMenu(
             onSelect = onSelectTheme,
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
         )
-        // As much room above the logout row as the menu leaves below it.
         HorizontalDivider(Modifier.padding(bottom = MENU_EDGE))
         val danger = MaterialTheme.colorScheme.error
         DropdownMenuItem(
@@ -71,11 +64,9 @@ fun AccountMenu(
     }
 }
 
-/** The signed-in user and their role, in the menu's full text colour: the menu itself would draw it grey. */
 @Composable
 private fun UserHeader(session: Session) {
     val color = MaterialTheme.colorScheme.onSurface
-    // The menu's own edge is part of the room above, so the header adds only the rest of it there.
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = USER_SPACE - MENU_EDGE, bottom = USER_SPACE)) {
         Text(session.name, style = MaterialTheme.typography.titleSmall, color = color)
         Text(
@@ -95,12 +86,10 @@ private fun ThemePicker(theme: ThemeMode, onSelect: (ThemeMode) -> Unit, modifie
                 selected = mode == theme,
                 onClick = { onSelect(mode) },
                 shape = SegmentedButtonDefaults.itemShape(index, modes.size, baseShape = Corner.control),
-                // The theme's own tint for the chosen segment is too faint to tell apart, dark ones above all.
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.inverseSurface,
                     activeContentColor = MaterialTheme.colorScheme.inverseOnSurface,
                 ),
-                // The selected segment is filled; a check mark beside the label would not fit.
                 icon = {},
                 label = {
                     Text(
