@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#98CA3C</color>
+    <!-- Black behind the white pin, like the maps. -->
+    <color name="icon_background">#000000</color>
     <color name="window">#FFFFFF</color>
+    <!-- The pin on the splash screen, dark on its light window. -->
+    <color name="splash_icon">#1A2E05</color>
 </resources>
