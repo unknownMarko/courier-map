@@ -27,7 +27,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        buildConfigField("String", "API_URL", "\"${config("API_URL").trimEnd('/')}\"")
+        buildConfigField("String", "API_URL", "\"${config("API_URL").ifEmpty { "https://ak7mt.markoshub.com" }.trimEnd('/')}\"")
+        buildConfigField("String", "LOGIN_EMAIL", "\"${config("LOGIN_EMAIL").ifEmpty { "dispecer@example.com" }}\"")
+        buildConfigField("String", "LOGIN_PASSWORD", "\"${config("LOGIN_PASSWORD").ifEmpty { "demo" }}\"")
         buildConfigField("String", "MAP_URL", "\"${config("MAP_URL").trimEnd('/')}\"")
     }
 

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import sk.couriermap.BuildConfig
 import sk.couriermap.data.auth.AuthRepository
 import sk.couriermap.data.auth.LoginError
 import sk.couriermap.data.auth.LoginResult
@@ -26,8 +27,8 @@ data class LoginUiState(
 )
 
 class LoginViewModel(private val auth: AuthRepository, private val settings: SettingsStore) : ViewModel() {
-    val email = TextFieldState()
-    val password = TextFieldState()
+    val email = TextFieldState(BuildConfig.LOGIN_EMAIL)
+    val password = TextFieldState(BuildConfig.LOGIN_PASSWORD)
 
     private val _state = MutableStateFlow(LoginUiState())
     val state: StateFlow<LoginUiState> = _state.asStateFlow()

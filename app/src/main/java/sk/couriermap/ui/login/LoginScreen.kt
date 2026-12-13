@@ -343,10 +343,10 @@ private fun LoginPreview() {
     CourierMapTheme {
         LoginContent(
             state = LoginUiState(error = LoginError.BadCredentials),
-            email = TextFieldState("dispatcher@example.com"),
+            email = TextFieldState("dispecer@example.com"),
             password = TextFieldState(),
             canSubmit = true,
-            server = "https://api.example.com",
+            server = "https://example.com",
             onChangeServer = { true },
             onSubmit = {},
         )
