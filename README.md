@@ -2,7 +2,7 @@
 
 Android app for courier dispatchers. It shows the couriers' day on a map, with data from a courier dispatch API.
 
-- Sign-in; the API server can be changed on the login screen.
+- Sign-in; the API and map servers can be changed on the login screen.
 - Home map with the couriers' last positions for a depot and a day.
 - A courier's day: the GPS track, the stops in visit order and their shipments.
 - Light, dark or system theme; Slovak, Czech and English.
@@ -22,5 +22,5 @@ Requires JDK 17+ and Android SDK 37. The app runs on Android 8.0+.
 ./gradlew assembleDebug
 ```
 
-The app starts with a demo API (`https://ak7mt.markoshub.com`) and its login filled in. The basemap server
-is set as `MAP_URL` in `local.properties`.
+The app starts with a demo API and map server (`https://ak7mt.markoshub.com`) and its login filled in.
+`API_URL` and `MAP_URL` in `local.properties` change the defaults.

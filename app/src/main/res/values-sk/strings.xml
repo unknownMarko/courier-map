@@ -8,9 +8,10 @@
     <string name="login_submit">Prihlásiť sa</string>
     <string name="login_submitting">Prihlasujem…</string>
     <string name="login_server">Server: %1$s</string>
-    <string name="login_change_server">Zmeniť server</string>
-    <string name="server_dialog_title">Server</string>
-    <string name="server_dialog_address">Adresa servera</string>
+    <string name="login_change_server">Zmeniť servery</string>
+    <string name="server_dialog_title">Servery</string>
+    <string name="server_dialog_address">Server API</string>
+    <string name="server_dialog_map">Mapový server</string>
     <string name="server_dialog_invalid">Zadaj webovú adresu, napríklad example.com alebo https://example.com.</string>
 
     <string name="error_not_configured">Nie je nastavený server API. Zadaj jeho adresu cez tlačidlo servera vpravo hore.</string>

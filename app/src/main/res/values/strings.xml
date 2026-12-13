@@ -9,9 +9,10 @@
     <string name="login_submit">Sign in</string>
     <string name="login_submitting">Signing in…</string>
     <string name="login_server">Server: %1$s</string>
-    <string name="login_change_server">Change server</string>
-    <string name="server_dialog_title">Server</string>
-    <string name="server_dialog_address">Server address</string>
+    <string name="login_change_server">Change servers</string>
+    <string name="server_dialog_title">Servers</string>
+    <string name="server_dialog_address">API server</string>
+    <string name="server_dialog_map">Map server</string>
     <string name="server_dialog_placeholder" translatable="false">https://example.com</string>
     <string name="server_dialog_invalid">Enter a web address, for example example.com or https://example.com.</string>
 

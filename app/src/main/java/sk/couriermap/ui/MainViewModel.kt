@@ -14,4 +14,6 @@ class MainViewModel(auth: AuthRepository, settings: SettingsStore) : ViewModel()
     val session: StateFlow<SessionState> = auth.state
 
     val theme: StateFlow<ThemeMode?> = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val mapUrl: StateFlow<String?> = settings.mapUrl.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

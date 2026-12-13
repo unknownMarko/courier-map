@@ -26,7 +26,7 @@ class AppContainer(context: Context) {
         isLenient = true
     }
 
-    val settings = SettingsStore(context, defaultServerUrl = BuildConfig.API_URL)
+    val settings = SettingsStore(context, defaultServerUrl = BuildConfig.API_URL, defaultMapUrl = BuildConfig.MAP_URL)
 
     private val sessionStore = SessionStore(context, json)
     private val cookieJar = ApiCookieJar(sessionStore, scope)

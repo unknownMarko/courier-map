@@ -80,13 +80,15 @@ private val SHEET_SHAPE = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32
 fun LoginScreen(viewModel: LoginViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val server by viewModel.server.collectAsStateWithLifecycle()
+    val mapServer by viewModel.mapServer.collectAsStateWithLifecycle()
     LoginContent(
         state = state,
         email = viewModel.email,
         password = viewModel.password,
         canSubmit = viewModel.canSubmit(),
         server = server,
-        onChangeServer = viewModel::changeServer,
+        mapServer = mapServer,
+        onChangeServers = viewModel::changeServers,
         onSubmit = viewModel::submit,
     )
 }
@@ -98,7 +100,8 @@ private fun LoginContent(
     password: TextFieldState,
     canSubmit: Boolean,
     server: String?,
-    onChangeServer: (String) -> Boolean,
+    mapServer: String?,
+    onChangeServers: (String, String) -> ServerCheck,
     onSubmit: () -> Unit,
 ) {
     var showPassword by rememberSaveable { mutableStateOf(false) }
@@ -245,54 +248,63 @@ private fun LoginContent(
     if (editingServer) {
         ServerDialog(
             server = server.orEmpty(),
-            onSave = { input -> onChangeServer(input).also { saved -> if (saved) editingServer = false } },
+            mapServer = mapServer.orEmpty(),
+            onSave = { api, map -> onChangeServers(api, map).also { if (it.valid) editingServer = false } },
             onDismiss = { editingServer = false },
         )
     }
 }
 
 @Composable
-private fun ServerDialog(server: String, onSave: (String) -> Boolean, onDismiss: () -> Unit) {
+private fun ServerDialog(
+    server: String,
+    mapServer: String,
+    onSave: (String, String) -> ServerCheck,
+    onDismiss: () -> Unit,
+) {
     val address = rememberTextFieldState(server)
+    val mapAddress = rememberTextFieldState(mapServer)
     var refused by rememberSaveable { mutableStateOf<String?>(null) }
+    var refusedMap by rememberSaveable { mutableStateOf<String?>(null) }
     val invalid = refused != null && refused == address.text.toString()
+    val invalidMap = refusedMap != null && refusedMap == mapAddress.text.toString()
+    val canSave = address.text.isNotBlank() && mapAddress.text.isNotBlank()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     fun save() {
-        val input = address.text.toString()
-        if (input.isNotBlank() && !onSave(input)) refused = input
+        if (!canSave) return
+        val api = address.text.toString()
+        val map = mapAddress.text.toString()
+        val check = onSave(api, map)
+        refused = api.takeUnless { check.api }
+        refusedMap = map.takeUnless { check.map }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.server_dialog_title)) },
         text = {
-            OutlinedTextField(
-                state = address,
-                label = { Text(stringResource(R.string.server_dialog_address)) },
-                placeholder = { Text(stringResource(R.string.server_dialog_placeholder)) },
-                isError = invalid,
-                supportingText = if (invalid) {
-                    { Text(stringResource(R.string.server_dialog_invalid)) }
-                } else {
-                    null
-                },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Uri,
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ServerField(
+                    state = address,
+                    label = stringResource(R.string.server_dialog_address),
+                    invalid = invalid,
+                    imeAction = ImeAction.Next,
+                    onDone = {},
+                    modifier = Modifier.focusRequester(focus),
+                )
+                ServerField(
+                    state = mapAddress,
+                    label = stringResource(R.string.server_dialog_map),
+                    invalid = invalidMap,
                     imeAction = ImeAction.Done,
-                ),
-                onKeyboardAction = { save() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focus),
-            )
+                    onDone = ::save,
+                )
+            }
         },
         confirmButton = {
-            TextButton(onClick = ::save, enabled = address.text.isNotBlank(), shape = Corner.control) {
+            TextButton(onClick = ::save, enabled = canSave, shape = Corner.control) {
                 Text(stringResource(R.string.action_save))
             }
         },
@@ -300,6 +312,37 @@ private fun ServerDialog(server: String, onSave: (String) -> Boolean, onDismiss:
             TextButton(onClick = onDismiss, shape = Corner.control) { Text(stringResource(R.string.action_cancel)) }
         },
         shape = Corner.surface,
+    )
+}
+
+@Composable
+private fun ServerField(
+    state: TextFieldState,
+    label: String,
+    invalid: Boolean,
+    imeAction: ImeAction,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        state = state,
+        label = { Text(label) },
+        placeholder = { Text(stringResource(R.string.server_dialog_placeholder)) },
+        isError = invalid,
+        supportingText = if (invalid) {
+            { Text(stringResource(R.string.server_dialog_invalid)) }
+        } else {
+            null
+        },
+        lineLimits = TextFieldLineLimits.SingleLine,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Uri,
+            imeAction = imeAction,
+        ),
+        onKeyboardAction = { performDefault -> if (imeAction == ImeAction.Done) onDone() else performDefault() },
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -340,7 +383,8 @@ private fun LoginPreview() {
             password = TextFieldState(),
             canSubmit = true,
             server = "https://example.com",
-            onChangeServer = { true },
+            mapServer = "https://example.com",
+            onChangeServers = { _, _ -> ServerCheck(api = true, map = true) },
             onSubmit = {},
         )
     }
