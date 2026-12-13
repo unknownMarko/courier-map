@@ -64,7 +64,6 @@
         <item quantity="other">%d kurýrů</item>
     </plurals>
 
-    <string name="action_back">Zpět</string>
     <string name="action_refresh">Obnovit</string>
     <string name="map_fit">Zobrazit celou trasu</string>
 

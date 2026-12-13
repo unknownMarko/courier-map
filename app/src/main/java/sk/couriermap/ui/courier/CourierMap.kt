@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,6 +77,7 @@ private const val MIN_SPAN = 0.01
  * The camera fits everything once the first data arrives, and again each time [fitSignal] grows.
  */
 @Composable
+@UiComposable
 fun CourierMap(
     stops: List<Stop>,
     track: Track?,

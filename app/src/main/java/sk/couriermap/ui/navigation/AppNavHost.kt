@@ -55,10 +55,7 @@ fun AppNavHost(signedIn: Boolean) {
             )
         }
         composable<CourierRoute> {
-            CourierMapScreen(
-                viewModel = appViewModel { CourierMapViewModel(dispatch, it) },
-                onBack = { navController.popBackStack() },
-            )
+            CourierMapScreen(appViewModel { CourierMapViewModel(dispatch, it) })
         }
     }
 }
