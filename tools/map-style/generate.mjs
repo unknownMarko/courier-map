@@ -24,7 +24,7 @@ for (const flavor of ['light', 'black']) {
   const style = {
     version: 8,
     glyphs: `${MAP_URL}/map-assets/fonts/{fontstack}/{range}.pbf`,
-    sprite: `${MAP_URL}/map-assets/sprites/v4/${flavor}`,
+    sprite: `${MAP_URL}/map-assets/sprites/v4/${flavor === 'black' ? 'dark' : flavor}`,
     sources: {
       [SOURCE]: {
         type: 'vector',
