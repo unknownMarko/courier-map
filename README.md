@@ -7,7 +7,7 @@ Android app for courier dispatchers. It shows the couriers' day on a map, with d
 - Sign-in; the API and map servers can be changed on the login screen.
 - Home map with the couriers' last positions for a depot and a day.
 - A courier's day: the GPS track, the stops in visit order and their shipments.
-- Light, dark or system theme; Slovak, Czech and English.
+- Light, dark or system theme; Slovak, Czech or English, chosen in the app or by the system.
 
 <img src="screenshots/home.png" width="270" alt="Home map"> <img src="screenshots/courier.png" width="270" alt="A courier's day">
 
