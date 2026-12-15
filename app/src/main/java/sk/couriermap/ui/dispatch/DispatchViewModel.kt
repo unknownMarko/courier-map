@@ -1,6 +1,8 @@
 package sk.couriermap.ui.dispatch
 
 import android.os.SystemClock
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -134,6 +136,13 @@ class DispatchViewModel(
 
     fun selectTheme(mode: ThemeMode) {
         viewModelScope.launch { settings.saveTheme(mode) }
+    }
+
+    val language: String
+        get() = AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty()
+
+    fun selectLanguage(tag: String) {
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }
 
     fun logout() {

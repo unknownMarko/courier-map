@@ -1,10 +1,10 @@
 package sk.couriermap
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -20,7 +20,7 @@ import sk.couriermap.ui.map.LocalMapUrl
 import sk.couriermap.ui.navigation.AppNavHost
 import sk.couriermap.ui.theme.CourierMapTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val viewModel: MainViewModel by viewModels {
         viewModelFactory { initializer { MainViewModel(container.auth, container.settings) } }
     }

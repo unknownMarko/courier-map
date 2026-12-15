@@ -43,6 +43,7 @@
     <string name="account">Account</string>
     <string name="theme_label">Theme</string>
     <string name="theme_system">System</string>
+    <string name="language_label">Language</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 

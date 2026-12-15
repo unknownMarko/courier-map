@@ -41,6 +41,7 @@
     <string name="account">Účet</string>
     <string name="theme_label">Téma</string>
     <string name="theme_system">Systém</string>
+    <string name="language_label">Jazyk</string>
     <string name="theme_light">Svetlá</string>
     <string name="theme_dark">Tmavá</string>
 

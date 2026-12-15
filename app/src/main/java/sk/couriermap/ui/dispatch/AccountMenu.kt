@@ -30,11 +30,15 @@ private val USER_SPACE = 16.dp
 
 private val LOGOUT_HEIGHT = 40.dp
 
+private val LANGUAGES = listOf("", "sk", "cs", "en")
+
 @Composable
 fun AccountMenu(
     session: Session?,
     theme: ThemeMode,
     onSelectTheme: (ThemeMode) -> Unit,
+    language: String,
+    onSelectLanguage: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -44,10 +48,26 @@ fun AccountMenu(
             HorizontalDivider()
         }
         MenuCaption(stringResource(R.string.theme_label))
-        ThemePicker(
-            theme = theme,
+        ChoicePicker(
+            options = ThemeMode.entries,
+            selected = theme,
+            label = {
+                stringResource(
+                    when (it) {
+                        ThemeMode.SYSTEM -> R.string.theme_system
+                        ThemeMode.LIGHT -> R.string.theme_light
+                        ThemeMode.DARK -> R.string.theme_dark
+                    },
+                )
+            },
             onSelect = onSelectTheme,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+        )
+        MenuCaption(stringResource(R.string.language_label))
+        ChoicePicker(
+            options = LANGUAGES,
+            selected = language,
+            label = { if (it.isEmpty()) stringResource(R.string.theme_system) else it.uppercase() },
+            onSelect = onSelectLanguage,
         )
         HorizontalDivider(Modifier.padding(bottom = MENU_EDGE))
         val danger = MaterialTheme.colorScheme.error
@@ -78,32 +98,28 @@ private fun UserHeader(session: Session) {
 }
 
 @Composable
-private fun ThemePicker(theme: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
-    val modes = ThemeMode.entries
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        modes.forEachIndexed { index, mode ->
+private fun <T> ChoicePicker(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+    ) {
+        options.forEachIndexed { index, option ->
             SegmentedButton(
-                selected = mode == theme,
-                onClick = { onSelect(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index, modes.size, baseShape = Corner.control),
+                selected = option == selected,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size, baseShape = Corner.control),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.inverseSurface,
                     activeContentColor = MaterialTheme.colorScheme.inverseOnSurface,
                 ),
                 icon = {},
-                label = {
-                    Text(
-                        stringResource(
-                            when (mode) {
-                                ThemeMode.SYSTEM -> R.string.theme_system
-                                ThemeMode.LIGHT -> R.string.theme_light
-                                ThemeMode.DARK -> R.string.theme_dark
-                            },
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+                label = { Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
