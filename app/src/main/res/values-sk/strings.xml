@@ -18,10 +18,7 @@
     <string name="error_login_unavailable">Server na prihlásenie je nedostupný.</string>
     <string name="error_bad_credentials">Nesprávny e-mail alebo heslo.</string>
     <string name="error_login_failed">Prihlásenie zlyhalo (HTTP %1$d).</string>
-    <string name="error_login_unexpected">Server na prihlásenie vrátil neočakávanú odpoveď.</string>
-    <string name="error_profile_failed">Nepodarilo sa načítať profil (HTTP %1$d).</string>
     <string name="error_no_access">Tvoj účet nemá prístup k mapovému modulu. Požiadaj administrátora o oprávnenie.</string>
-    <string name="error_no_depot">Tvoj účet má prístup len k vlastnému depu, ale v profile nemá nastavené depo.</string>
 
     <string name="action_logout">Odhlásiť sa</string>
     <string name="action_retry">Skúsiť znova</string>

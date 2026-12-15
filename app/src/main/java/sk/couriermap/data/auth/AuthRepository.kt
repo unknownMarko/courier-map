@@ -26,14 +26,10 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 sealed interface LoginError {
-    data object NotConfigured : LoginError
-    data object Unavailable : LoginError
     data object BadCredentials : LoginError
-    data class Failed(val status: Int) : LoginError
-    data object Unexpected : LoginError
-    data class ProfileFailed(val status: Int) : LoginError
     data object NoAccess : LoginError
-    data object NoDepot : LoginError
+    data object Unavailable : LoginError
+    data class Failed(val status: Int) : LoginError
 }
 
 sealed interface LoginResult {
@@ -57,7 +53,7 @@ class AuthRepository(
     private var loggingOut: Job? = null
 
     suspend fun login(email: String, password: String): LoginResult = withContext(Dispatchers.IO) {
-        val api = apis.current() ?: return@withContext LoginResult.Failure(LoginError.NotConfigured)
+        val api = apis.current() ?: return@withContext LoginResult.Failure(LoginError.Unavailable)
         loggingOut?.join()
         cookieJar.clear()
 
@@ -68,15 +64,12 @@ class AuthRepository(
             !login.isSuccessful -> return@withContext LoginResult.Failure(LoginError.Failed(login.code()))
         }
         val userId = login.body()?.adminUserId
-            ?: return@withContext LoginResult.Failure(LoginError.Unexpected)
+            ?: return@withContext LoginResult.Failure(LoginError.Failed(login.code()))
 
         val profileResponse = call { api.adminUser(userId) }
             ?: return@withContext LoginResult.Failure(LoginError.Unavailable)
-        if (!profileResponse.isSuccessful) {
-            return@withContext LoginResult.Failure(LoginError.ProfileFailed(profileResponse.code()))
-        }
         val profile = profileResponse.body()
-            ?: return@withContext LoginResult.Failure(LoginError.Unexpected)
+            ?: return@withContext LoginResult.Failure(LoginError.Failed(profileResponse.code()))
 
         val grant = profile.modulesActions.orEmpty().filterNotNull().firstOrNull {
             it.moduleId == DRIVERS_MAP_MODULE && it.actionCode == FULL_ACCESS
@@ -89,7 +82,7 @@ class AuthRepository(
         val depotScoped = grant.config.field("depot_scoped")?.booleanOrNull == true
         if (depotScoped && depotId == null) {
             signOutRemotely()
-            return@withContext LoginResult.Failure(LoginError.NoDepot)
+            return@withContext LoginResult.Failure(LoginError.NoAccess)
         }
 
         val session = Session(

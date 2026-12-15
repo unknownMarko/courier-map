@@ -363,14 +363,10 @@ private fun ServerFooter(text: String, error: Boolean) {
 
 @Composable
 private fun loginErrorText(error: LoginError): String = when (error) {
-    LoginError.NotConfigured -> stringResource(R.string.error_not_configured)
-    LoginError.Unavailable -> stringResource(R.string.error_login_unavailable)
     LoginError.BadCredentials -> stringResource(R.string.error_bad_credentials)
-    is LoginError.Failed -> stringResource(R.string.error_login_failed, error.status)
-    LoginError.Unexpected -> stringResource(R.string.error_login_unexpected)
-    is LoginError.ProfileFailed -> stringResource(R.string.error_profile_failed, error.status)
     LoginError.NoAccess -> stringResource(R.string.error_no_access)
-    LoginError.NoDepot -> stringResource(R.string.error_no_depot)
+    LoginError.Unavailable -> stringResource(R.string.error_login_unavailable)
+    is LoginError.Failed -> stringResource(R.string.error_login_failed, error.status)
 }
 
 @Preview

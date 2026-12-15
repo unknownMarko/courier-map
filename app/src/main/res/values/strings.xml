@@ -20,10 +20,7 @@
     <string name="error_login_unavailable">The login server is unavailable.</string>
     <string name="error_bad_credentials">Incorrect email or password.</string>
     <string name="error_login_failed">Sign in failed (HTTP %1$d).</string>
-    <string name="error_login_unexpected">The login server returned an unexpected response.</string>
-    <string name="error_profile_failed">Could not load the profile (HTTP %1$d).</string>
     <string name="error_no_access">Your account has no access to the map module. Ask an administrator for permission.</string>
-    <string name="error_no_depot">Your account is limited to its own depot, but no depot is set in its profile.</string>
 
     <string name="action_logout">Log out</string>
     <string name="action_retry">Retry</string>
