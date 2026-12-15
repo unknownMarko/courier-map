@@ -138,9 +138,6 @@ class DispatchViewModel(
         viewModelScope.launch { settings.saveTheme(mode) }
     }
 
-    val language: String
-        get() = AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty()
-
     fun selectLanguage(tag: String) {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
     }

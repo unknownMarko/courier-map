@@ -136,7 +136,6 @@ fun DispatchScreen(
                         session = state.session,
                         theme = theme,
                         onSelectTheme = viewModel::selectTheme,
-                        language = viewModel.language,
                         onSelectLanguage = viewModel::selectLanguage,
                         onLogout = viewModel::logout,
                     )

@@ -24,20 +24,20 @@ import androidx.compose.ui.unit.dp
 import sk.couriermap.R
 import sk.couriermap.model.Session
 import sk.couriermap.model.ThemeMode
+import sk.couriermap.ui.common.currentLocale
 import sk.couriermap.ui.theme.Corner
 
 private val USER_SPACE = 16.dp
 
 private val LOGOUT_HEIGHT = 40.dp
 
-private val LANGUAGES = listOf("", "sk", "cs", "en")
+private val LANGUAGES = listOf("sk", "cs", "en")
 
 @Composable
 fun AccountMenu(
     session: Session?,
     theme: ThemeMode,
     onSelectTheme: (ThemeMode) -> Unit,
-    language: String,
     onSelectLanguage: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -65,8 +65,8 @@ fun AccountMenu(
         MenuCaption(stringResource(R.string.language_label))
         ChoicePicker(
             options = LANGUAGES,
-            selected = language,
-            label = { if (it.isEmpty()) stringResource(R.string.theme_system) else it.uppercase() },
+            selected = currentLocale().language.takeIf { it in LANGUAGES } ?: "en",
+            label = { it.uppercase() },
             onSelect = onSelectLanguage,
         )
         HorizontalDivider(Modifier.padding(bottom = MENU_EDGE))
