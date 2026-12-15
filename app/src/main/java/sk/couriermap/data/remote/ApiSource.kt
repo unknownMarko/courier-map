@@ -1,5 +1,7 @@
 package sk.couriermap.data.remote
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -18,7 +20,10 @@ class ApiSource(private val apis: ApiProvider, private val json: Json) {
         path: String,
         serializer: KSerializer<T>,
         request: suspend Api.() -> Response<JsonElement>,
-    ): List<T> = rowsOf(fetch(path, request), serializer)
+    ): List<T> {
+        val body = fetch(path, request)
+        return withContext(Dispatchers.Default) { rowsOf(body, serializer) }
+    }
 
     private suspend fun fetch(path: String, request: suspend Api.() -> Response<JsonElement>): JsonElement {
         val api = apis.current() ?: throw ApiException.NotConfigured()
