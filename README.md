@@ -9,7 +9,7 @@ Android app for courier dispatchers. It shows the couriers' day on a map, with d
 - A courier's day: the GPS track, the stops in visit order and their shipments.
 - Light, dark or system theme; Slovak, Czech or English, chosen in the app or by the system.
 
-<img src="screenshots/home.png" width="270" alt="Home map"> <img src="screenshots/courier.png" width="270" alt="A courier's day">
+<img src="screenshots/home.png" width="270" alt="Home map">
 
 ## Technologies
 
