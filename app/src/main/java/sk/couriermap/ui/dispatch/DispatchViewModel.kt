@@ -1,5 +1,6 @@
 package sk.couriermap.ui.dispatch
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,6 +82,8 @@ class DispatchViewModel(
     val theme: StateFlow<ThemeMode> = settings.theme.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
 
     private var loadJob: Job? = null
+    private var liveJob: Job? = null
+    private var loadedAt = 0L
 
     init {
         viewModelScope.launch {
@@ -90,10 +93,17 @@ class DispatchViewModel(
             }
             load()
         }
-        viewModelScope.launch {
+    }
+
+    fun setLive(on: Boolean) {
+        liveJob?.cancel()
+        if (!on) return
+        liveJob = viewModelScope.launch {
+            var wait = (loadedAt + LIVE_REFRESH_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0)
             while (isActive) {
-                delay(LIVE_REFRESH_MS)
+                delay(wait)
                 if (_state.value.isToday && loadJob?.isActive != true) load(force = true, quiet = true)
+                wait = LIVE_REFRESH_MS
             }
         }
     }
@@ -146,6 +156,7 @@ class DispatchViewModel(
 
     private fun load(force: Boolean = false, refreshing: Boolean = false, quiet: Boolean = false) {
         loadJob?.cancel()
+        loadedAt = SystemClock.elapsedRealtime()
         val day = _state.value.day
         val depotId = _state.value.depotId
         loadJob = viewModelScope.launch {

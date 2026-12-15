@@ -1,5 +1,6 @@
 package sk.couriermap.ui.courier
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -69,13 +70,22 @@ class CourierMapViewModel(
     val state: StateFlow<CourierMapUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var liveJob: Job? = null
+    private var loadedAt = 0L
 
     init {
         load()
-        viewModelScope.launch {
+    }
+
+    fun setLive(on: Boolean) {
+        liveJob?.cancel()
+        if (!on) return
+        liveJob = viewModelScope.launch {
+            var wait = (loadedAt + LIVE_REFRESH_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0)
             while (isActive) {
-                delay(LIVE_REFRESH_MS)
+                delay(wait)
                 if (_state.value.isToday && loadJob?.isActive != true) load(force = true, quiet = true)
+                wait = LIVE_REFRESH_MS
             }
         }
     }
@@ -86,6 +96,7 @@ class CourierMapViewModel(
 
     private fun load(force: Boolean = false, refreshing: Boolean = false, quiet: Boolean = false) {
         loadJob?.cancel()
+        loadedAt = SystemClock.elapsedRealtime()
         val day = _state.value.day
         loadJob = viewModelScope.launch {
             _state.update { it.copy(loading = !quiet, refreshing = refreshing, error = if (quiet) it.error else null) }

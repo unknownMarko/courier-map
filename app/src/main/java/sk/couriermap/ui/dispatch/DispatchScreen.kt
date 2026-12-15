@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -50,6 +51,10 @@ fun DispatchScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.setLive(true)
+        onStopOrDispose { viewModel.setLive(false) }
+    }
     val scaffoldState = rememberBottomSheetScaffoldState()
     val sheet = scaffoldState.bottomSheetState
     val expanded = sheet.targetValue == SheetValue.Expanded
