@@ -26,6 +26,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
 
         buildConfigField("String", "API_URL", "\"${config("API_URL").ifEmpty { "https://ak7mt.markoshub.com" }.trimEnd('/')}\"")
         buildConfigField("String", "LOGIN_EMAIL", "\"${config("LOGIN_EMAIL").ifEmpty { "dispecer@example.com" }}\"")
@@ -35,7 +36,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("debug")
         }
     }

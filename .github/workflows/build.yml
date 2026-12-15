@@ -24,8 +24,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew assembleDebug --no-daemon
-      - run: mv app/build/outputs/apk/debug/app-debug.apk courier-map.apk
+      - run: ./gradlew assembleRelease --no-daemon
+      - run: mv app/build/outputs/apk/release/app-release.apk courier-map.apk
       - uses: actions/upload-artifact@v7
         with:
           name: courier-map-apk
@@ -49,7 +49,7 @@ jobs:
           name: courier-map-apk
       - name: Publish the APK as the latest release
         run: |
-          notes="Debug APK built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC').
+          notes="APK built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC').
 
           Download courier-map.apk on an Android 8.0+ phone and open it; Android asks to allow installs from this source.
           The app starts with the demo server and its login filled in."
