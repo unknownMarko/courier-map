@@ -28,4 +28,5 @@ Android 8.0+.
 The app starts with a demo API and map server (`https://ak7mt.markoshub.com`) and its login filled in.
 `API_URL` and `MAP_URL` in `local.properties` change the defaults.
 
-GitHub Actions builds the debug APK on every push; it can be downloaded from the run's artifacts.
+GitHub Actions builds the app on every push. The newest APK from `main` is in the
+[latest release](https://github.com/unknownMarko/courier-map/releases/latest/download/courier-map.apk).
