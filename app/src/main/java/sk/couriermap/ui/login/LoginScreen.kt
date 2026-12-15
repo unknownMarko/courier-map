@@ -101,7 +101,7 @@ private fun LoginContent(
     canSubmit: Boolean,
     server: String?,
     mapServer: String?,
-    onChangeServers: (String, String) -> ServerCheck,
+    onChangeServers: (String, String) -> Boolean,
     onSubmit: () -> Unit,
 ) {
     var showPassword by rememberSaveable { mutableStateOf(false) }
@@ -249,7 +249,7 @@ private fun LoginContent(
         ServerDialog(
             server = server.orEmpty(),
             mapServer = mapServer.orEmpty(),
-            onSave = { api, map -> onChangeServers(api, map).also { if (it.valid) editingServer = false } },
+            onSave = { api, map -> onChangeServers(api, map).also { if (it) editingServer = false } },
             onDismiss = { editingServer = false },
         )
     }
@@ -259,26 +259,18 @@ private fun LoginContent(
 private fun ServerDialog(
     server: String,
     mapServer: String,
-    onSave: (String, String) -> ServerCheck,
+    onSave: (String, String) -> Boolean,
     onDismiss: () -> Unit,
 ) {
     val address = rememberTextFieldState(server)
     val mapAddress = rememberTextFieldState(mapServer)
-    var refused by rememberSaveable { mutableStateOf<String?>(null) }
-    var refusedMap by rememberSaveable { mutableStateOf<String?>(null) }
-    val invalid = refused != null && refused == address.text.toString()
-    val invalidMap = refusedMap != null && refusedMap == mapAddress.text.toString()
+    var invalid by rememberSaveable { mutableStateOf(false) }
     val canSave = address.text.isNotBlank() && mapAddress.text.isNotBlank()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     fun save() {
-        if (!canSave) return
-        val api = address.text.toString()
-        val map = mapAddress.text.toString()
-        val check = onSave(api, map)
-        refused = api.takeUnless { check.api }
-        refusedMap = map.takeUnless { check.map }
+        if (canSave) invalid = !onSave(address.text.toString(), mapAddress.text.toString())
     }
 
     AlertDialog(
@@ -297,10 +289,17 @@ private fun ServerDialog(
                 ServerField(
                     state = mapAddress,
                     label = stringResource(R.string.server_dialog_map),
-                    invalid = invalidMap,
+                    invalid = invalid,
                     imeAction = ImeAction.Done,
                     onDone = ::save,
                 )
+                if (invalid) {
+                    Text(
+                        stringResource(R.string.server_dialog_invalid),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         },
         confirmButton = {
@@ -329,11 +328,6 @@ private fun ServerField(
         label = { Text(label) },
         placeholder = { Text(stringResource(R.string.server_dialog_placeholder)) },
         isError = invalid,
-        supportingText = if (invalid) {
-            { Text(stringResource(R.string.server_dialog_invalid)) }
-        } else {
-            null
-        },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
@@ -380,7 +374,7 @@ private fun LoginPreview() {
             canSubmit = true,
             server = "https://example.com",
             mapServer = "https://example.com",
-            onChangeServers = { _, _ -> ServerCheck(api = true, map = true) },
+            onChangeServers = { _, _ -> true },
             onSubmit = {},
         )
     }

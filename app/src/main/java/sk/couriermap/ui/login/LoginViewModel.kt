@@ -26,10 +26,6 @@ data class LoginUiState(
     val error: LoginError? = null,
 )
 
-data class ServerCheck(val api: Boolean, val map: Boolean) {
-    val valid: Boolean get() = api && map
-}
-
 class LoginViewModel(private val auth: AuthRepository, private val settings: SettingsStore) : ViewModel() {
     val email = TextFieldState(BuildConfig.LOGIN_EMAIL)
     val password = TextFieldState(BuildConfig.LOGIN_PASSWORD)
@@ -54,16 +50,15 @@ class LoginViewModel(private val auth: AuthRepository, private val settings: Set
     fun canSubmit(): Boolean =
         !_state.value.submitting && email.text.isNotBlank() && password.text.isNotEmpty()
 
-    fun changeServers(api: String, map: String): ServerCheck {
-        val apiUrl = normalizeServerUrl(api)
-        val mapUrl = normalizeServerUrl(map)
-        if (apiUrl == null || mapUrl == null) return ServerCheck(api = apiUrl != null, map = mapUrl != null)
+    fun changeServers(api: String, map: String): Boolean {
+        val apiUrl = normalizeServerUrl(api) ?: return false
+        val mapUrl = normalizeServerUrl(map) ?: return false
         _state.update { it.copy(error = null) }
         savingServer = viewModelScope.launch {
             settings.saveServerUrl(apiUrl)
             settings.saveMapUrl(mapUrl)
         }
-        return ServerCheck(api = true, map = true)
+        return true
     }
 
     fun submit() {
