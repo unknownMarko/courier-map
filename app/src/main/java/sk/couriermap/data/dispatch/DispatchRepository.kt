@@ -6,12 +6,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import sk.couriermap.data.remote.DepotDto
-import sk.couriermap.data.remote.ApiException
 import sk.couriermap.data.remote.ApiSource
 import sk.couriermap.data.remote.GeocodeDto
 import sk.couriermap.data.remote.RunDto
 import sk.couriermap.data.remote.ShipmentDto
-import sk.couriermap.data.remote.StatusLogDto
 import sk.couriermap.data.remote.TrackingDto
 import sk.couriermap.model.Courier
 import sk.couriermap.model.Depot
@@ -19,7 +17,6 @@ import sk.couriermap.model.GeoPoint
 import sk.couriermap.model.LastPosition
 import sk.couriermap.model.Run
 import sk.couriermap.model.RunType
-import sk.couriermap.model.StatusLogEntry
 import sk.couriermap.model.Stop
 import sk.couriermap.model.StopKind
 import sk.couriermap.model.Track
@@ -32,7 +29,6 @@ class DispatchRepository(private val source: ApiSource) {
     private val runCache = TtlCache<Pair<LocalDate, Long?>, List<Run>>()
     private val stopCache = TtlCache<Pair<Long, LocalDate>, List<Stop>>()
     private val trackCache = TtlCache<Pair<Long, LocalDate>, Track?>()
-    private val statusLogCache = TtlCache<Long, List<StatusLogEntry>?>()
 
     suspend fun depots(force: Boolean = false): List<Depot> = depotCache.get(Unit, force, { TtlCache.FOREVER }) {
         source.list("/api/depots", DepotDto.serializer()) { depots() }
@@ -74,8 +70,6 @@ class DispatchRepository(private val source: ApiSource) {
             withContext(Dispatchers.Default) { loadStops(runs) }
         }
 
-    suspend fun cachedStops(courierId: Long, day: LocalDate): List<Stop>? = stopCache.peek(courierId to day)
-
     suspend fun track(courierId: Long, day: LocalDate, force: Boolean = false): Track? =
         trackCache.get(courierId to day, force, { if (day < ApiTime.today()) TtlCache.FOREVER else OPEN_DAY_TTL_MS }) {
             val rows = source.list("/api/drivers-trackings", TrackingDto.serializer()) {
@@ -98,32 +92,10 @@ class DispatchRepository(private val source: ApiSource) {
         return TrackBuilder.latest(rows)
     }
 
-    suspend fun statusLog(shipmentId: Long, force: Boolean = false): List<StatusLogEntry>? =
-        statusLogCache.get(shipmentId, force, { STATUS_LOG_TTL_MS }) {
-            try {
-                source.list("/api/shipments/$shipmentId/status-log", StatusLogDto.serializer()) {
-                    statusLog(shipmentId)
-                }.map {
-                    val by = it.createdByName.text()
-                    StatusLogEntry(
-                        id = it.id,
-                        at = ApiTime.millisOf(it.createdAt),
-                        status = it.statusName.text(),
-                        reason = it.reasonName.text(),
-                        note = it.note.text(),
-                        by = by?.takeUnless { name -> name.equals("admin", ignoreCase = true) },
-                    )
-                }
-            } catch (e: ApiException.Forbidden) {
-                null
-            }
-        }
-
     suspend fun clear() {
         runCache.clear()
         stopCache.clear()
         trackCache.clear()
-        statusLogCache.clear()
     }
 
     private suspend fun loadStops(runs: List<Run>): List<Stop> = coroutineScope {
@@ -177,7 +149,6 @@ class DispatchRepository(private val source: ApiSource) {
             km = dto.distance ?: 0.0,
             day = day,
             startAt = ApiTime.millisOf(dto.rideStartAt),
-            endAt = ApiTime.millisOf(dto.rideEndAt),
         )
     }
 
@@ -204,7 +175,6 @@ class DispatchRepository(private val source: ApiSource) {
     private companion object {
         const val OPEN_DAY_TTL_MS = 20_000L
         const val UNSETTLED_TTL_MS = 5 * 60_000L
-        const val STATUS_LOG_TTL_MS = 60_000L
         const val RUN_CLOSED = 900
         const val SHIPMENT_CHUNK = 200
         const val GEOCODE_CHUNK = 500

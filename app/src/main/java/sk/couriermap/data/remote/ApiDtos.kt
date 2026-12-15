@@ -81,7 +81,6 @@ data class RunDto(
     @SerialName("drivers_name") val driverName: LooseString = null,
     val distance: LooseDouble = null,
     @SerialName("ride_start_at") val rideStartAt: String,
-    @SerialName("ride_end_at") val rideEndAt: LooseString = null,
 )
 
 @Serializable
@@ -101,9 +100,6 @@ data class AddressDto(
 
 @Serializable
 data class PackageDto(
-    val id: Long,
-    val barcode: LooseString = null,
-    @SerialName("packings_name") val packingName: LooseString = null,
     val weight: LooseDouble = null,
     val quantity: LooseDouble = null,
 )
@@ -128,7 +124,6 @@ data class GeocodeDto(
     @SerialName("gps_lat") val lat: LooseDouble = null,
     @SerialName("gps_lng") val lng: LooseDouble = null,
     val type: LooseString = null,
-    @SerialName("status_id") val statusId: Int = 0,
 )
 
 @Serializable
@@ -137,14 +132,4 @@ data class TrackingDto(
     @SerialName("gps_lat") val lat: LooseDouble = null,
     @SerialName("gps_lng") val lng: LooseDouble = null,
     @SerialName("created_at") val createdAt: String,
-)
-
-@Serializable
-data class StatusLogDto(
-    val id: Long,
-    @SerialName("created_at") val createdAt: LooseString = null,
-    @SerialName("shipments_status_name") val statusName: LooseString = null,
-    @SerialName("shipments_status_reasons_name") val reasonName: LooseString = null,
-    val note: LooseString = null,
-    @SerialName("created_by_name") val createdByName: LooseString = null,
 )

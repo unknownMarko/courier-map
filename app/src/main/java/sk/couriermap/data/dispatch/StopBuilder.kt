@@ -9,8 +9,6 @@ import sk.couriermap.model.Outcome
 import sk.couriermap.model.Recipient
 import sk.couriermap.model.Stop
 import sk.couriermap.model.StopKind
-import sk.couriermap.model.StopMissing
-import sk.couriermap.model.StopPackage
 import sk.couriermap.model.StopPrecision
 import sk.couriermap.model.StopResult
 import sk.couriermap.model.StopShipment
@@ -31,11 +29,6 @@ object StopBuilder {
     private val precisionOf = mapOf(
         "regional.street" to StopPrecision.STREET,
         "regional.municipality" to StopPrecision.MUNICIPALITY,
-    )
-    private val missingOf = mapOf(
-        100 to StopMissing.QUEUED,
-        300 to StopMissing.NOT_FOUND,
-        400 to StopMissing.ERROR,
     )
 
     fun outcomeOf(kind: StopKind, status: Int): Outcome = when (kind) {
@@ -102,7 +95,6 @@ object StopBuilder {
                     if (at != null && (stop.visitedAt == null || at < stop.visitedAt!!)) stop.visitedAt = at
                     val outcome = outcomeOf(kind, shipment.statusId)
                     stop.shipments += StopShipment(
-                        id = shipment.id,
                         number = shipment.number.orEmpty().trim(),
                         status = shipment.statusName.text(),
                         reason = shipment.reasonName.text(),
@@ -112,15 +104,7 @@ object StopBuilder {
                         top = shipment.isTopCustomer == true,
                         overdue = isOverdue(shipment, ageDayOf(kind, shipment, firstDay, lastDay)),
                         kg = weightOf(shipment),
-                        packages = shipment.packages.orEmpty().map {
-                            StopPackage(
-                                id = it.id,
-                                barcode = it.barcode.text(),
-                                packing = it.packingName.text(),
-                                pieces = piecesOf(it),
-                                kg = packageKg(it),
-                            )
-                        },
+                        pieces = shipment.packages.orEmpty().sumOf(::piecesOf),
                         recipient = recipient,
                     )
                 }
@@ -152,7 +136,6 @@ object StopBuilder {
                 gps = s.gps,
                 precise = s.precise,
                 precision = s.precision,
-                missing = s.missing,
                 shipments = s.shipments.toList(),
                 kg = s.kg,
                 visitedAt = s.visitedAt,
@@ -169,7 +152,6 @@ object StopBuilder {
         val gps: GeoPoint?,
         val precise: Boolean,
         val precision: StopPrecision?,
-        val missing: StopMissing?,
     ) {
         val shipments = mutableListOf<StopShipment>()
         var kg: Double? = null
@@ -189,11 +171,6 @@ object StopBuilder {
                 precisionOf[geo?.type] ?: StopPrecision.APPROX
             } else {
                 null
-            },
-            missing = when {
-                gps != null -> null
-                geo == null -> StopMissing.NOT_GEOCODED
-                else -> missingOf[geo.statusId] ?: StopMissing.NO_COORDS
             },
         )
     }

@@ -41,7 +41,6 @@ object TrackBuilder {
             segments = segments.map { if (it.size >= 2) it else listOf(it[0], it[0]) },
             last = kept.last().at,
             lastAt = kept.last().t,
-            points = fixes.size,
         )
     }
 

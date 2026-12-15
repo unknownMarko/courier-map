@@ -24,8 +24,6 @@ class TtlCache<K, V>(private val limit: Int = 200) {
         return value
     }
 
-    suspend fun peek(key: K): V? = mutex.withLock { entries[key]?.value }
-
     suspend fun clear() = mutex.withLock { entries.clear() }
 
     companion object {

@@ -139,7 +139,7 @@ private fun ShipmentRow(shipment: StopShipment) {
                 }
             }
         }
-        val pieces = shipment.packages.sumOf { it.pieces }
+        val pieces = shipment.pieces
         val details = listOfNotNull(
             listOfNotNull(shipment.status, shipment.reason).takeIf { it.isNotEmpty() }?.joinToString(": "),
             pieces.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.packages, it, it) },

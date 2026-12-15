@@ -69,11 +69,4 @@ interface Api {
         @Query("created_at_from") from: String,
         @Query("created_at_to") to: String,
     ): Response<JsonElement>
-
-    @GET("api/shipments/{id}/status-log")
-    suspend fun statusLog(
-        @Path("id") shipmentId: Long,
-        @Query("limit") limit: Int = 100,
-        @Query("sort") sort: String = "created_at:desc",
-    ): Response<JsonElement>
 }

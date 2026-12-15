@@ -26,7 +26,6 @@ data class Run(
     val km: Double,
     val day: LocalDate,
     val startAt: Long?,
-    val endAt: Long?,
 )
 
 data class Courier(
@@ -45,8 +44,6 @@ enum class StopResult { DONE, PARTIAL, FAILED, PENDING }
 
 enum class StopPrecision { STREET, MUNICIPALITY, APPROX }
 
-enum class StopMissing { QUEUED, NOT_FOUND, ERROR, NOT_GEOCODED, NO_COORDS }
-
 data class Recipient(
     val name: String?,
     val address: String?,
@@ -57,16 +54,7 @@ data class Recipient(
     val note: String?,
 )
 
-data class StopPackage(
-    val id: Long,
-    val barcode: String?,
-    val packing: String?,
-    val pieces: Int,
-    val kg: Double?,
-)
-
 data class StopShipment(
-    val id: Long,
     val number: String,
     val status: String?,
     val reason: String?,
@@ -76,7 +64,7 @@ data class StopShipment(
     val top: Boolean,
     val overdue: Boolean,
     val kg: Double?,
-    val packages: List<StopPackage>,
+    val pieces: Int,
     val recipient: Recipient,
 )
 
@@ -88,7 +76,6 @@ data class Stop(
     val gps: GeoPoint?,
     val precise: Boolean,
     val precision: StopPrecision?,
-    val missing: StopMissing?,
     val shipments: List<StopShipment>,
     val kg: Double?,
     val visitedAt: Long?,
@@ -101,16 +88,6 @@ data class Track(
     val segments: List<List<GeoPoint>>,
     val last: GeoPoint?,
     val lastAt: Long?,
-    val points: Int,
 )
 
 data class LastPosition(val point: GeoPoint, val at: Long)
-
-data class StatusLogEntry(
-    val id: Long,
-    val at: Long?,
-    val status: String?,
-    val reason: String?,
-    val note: String?,
-    val by: String?,
-)
